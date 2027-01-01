@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f4fb" />
+  <meta name="description" content="StarrySkyehk 站点状态与连通性自检页" />
+  <title>站点状态与自检 · StarrySkyehk</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23f472b6'/%3E%3Cstop offset='.5' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2360a5fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='10' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script>
+    (() => {
+      try {
+        if (localStorage.getItem('starry_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          const m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', '#121324');
+        }
+      } catch {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="stars" id="star-layer"></div>
+  </div>
+
+  <header class="nav-wrap">
+    <nav class="nav glass" aria-label="顶部导航">
+      <a class="brand" href="/">
+        <span class="brand-mark">
+          <img src="https://avatars.githubusercontent.com/u/156281620?v=4" alt="StarrySkyehk 的头像" />
+        </span>
+        <span>StarrySkyehk</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn btn-glass" href="/" style="padding: 7px 14px; font-size: 13px;">返回首页</a>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="切换为深色模式" title="切换为深色模式">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="standalone-main">
+    <div class="standalone-stack">
+      <section class="standalone-card glass" aria-labelledby="status-title">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+          <div id="status-badge" class="status-badge-pill" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-badge-text">ONLINE · DEPLOYED</span>
+          </div>
+          <span id="site-host" style="font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);">starryskye.xn--0iv.gay</span>
+        </div>
+
+        <h1 id="status-title" class="section-title" style="font-size: clamp(24px, 4vw, 30px);">站点状态与连通性自检</h1>
+        <p class="section-desc">保留的极简测试工具页，用于随时确认 GitHub Pages 部署、HTTPS 证书与当前网络访问延迟。</p>
+
+        <div class="clock-grid">
+          <div class="sub-tile">
+            <div class="tile-label"><span>本地时间</span><span class="en" id="local-tz">LOCAL</span></div>
+            <div class="time-value" id="local-time">--:--:--</div>
+            <div class="date-value" id="local-date">----/--/--</div>
+          </div>
+          <div class="sub-tile">
+            <div class="tile-label"><span>世界协调时</span><span class="en">UTC</span></div>
+            <div class="time-value" id="utc-time">--:--:--</div>
+            <div class="date-value" id="utc-date">----/--/--</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="standalone-card glass" aria-labelledby="check-title">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+          <h2 id="check-title" style="margin: 0; font-size: 17px; font-weight: 700;">连通性自检 <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); font-weight: 600; margin-left: 6px;">PING / HTTP</span></h2>
+          <button id="check-btn" class="btn btn-primary" type="button" style="padding: 9px 18px; font-size: 13px;">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="check-btn-text">重新自检</span>
+          </button>
+        </div>
+
+        <div class="metrics-grid" aria-live="polite">
+          <div class="sub-tile">
+            <div class="tile-label"><span>检测结果</span><span class="en">STATUS</span></div>
+            <div class="metric-val" id="check-status">等待检测</div>
+          </div>
+          <div class="sub-tile">
+            <div class="tile-label"><span>HTTP 状态码</span><span class="en">CODE</span></div>
+            <div class="metric-val" id="check-code">--</div>
+          </div>
+          <div class="sub-tile">
+            <div class="tile-label"><span>响应延迟</span><span class="en">LATENCY</span></div>
+            <div class="metric-val" id="check-latency">-- ms</div>
+          </div>
+        </div>
+        <p id="check-note" class="check-note">正在初始化同源请求检测…</p>
+      </section>
+
+      <section class="standalone-card glass" aria-labelledby="env-title">
+        <h2 id="env-title" style="margin: 0 0 14px; font-size: 17px; font-weight: 700;">访问环境信息 <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); font-weight: 600; margin-left: 6px;">CLIENT ENV</span></h2>
+        <ul class="info-list">
+          <li class="info-item">
+            <span class="info-key">当前地址 URL</span>
+            <span class="info-val" id="env-url">--</span>
+          </li>
+          <li class="info-item">
+            <span class="info-key">传输协议 Protocol</span>
+            <span class="info-val" id="env-protocol">--</span>
+          </li>
+          <li class="info-item">
+            <span class="info-key">网络状态 Network</span>
+            <span class="info-val" id="env-online">--</span>
+          </li>
+          <li class="info-item">
+            <span class="info-key">屏幕分辨率 Screen</span>
+            <span class="info-val" id="env-screen">--</span>
+          </li>
+          <li class="info-item">
+            <span class="info-key">视口尺寸 Viewport</span>
+            <span class="info-val" id="env-viewport">--</span>
+          </li>
+          <li class="info-item">
+            <span class="info-key">语言偏好 Language</span>
+            <span class="info-val" id="env-lang">--</span>
+          </li>
+        </ul>
+      </section>
+
+      <footer class="footer-inner">
+        <span><a href="/">← 返回个人主页</a></span>
+        <a href="https://github.com/StarrySkyehk/starryskyehk.github.io" target="_blank" rel="noopener noreferrer">StarrySkyehk/starryskyehk.github.io</a>
+      </footer>
+    </div>
+  </main>
+
+  <script src="assets/js/theme.js"></script>
+  <script>
+    (() => {
+      const pad = (n) => String(n).padStart(2, '0');
+      const el = {
+        badge: document.getElementById('status-badge'),
+        badgeText: document.getElementById('status-badge-text'),
+        siteHost: document.getElementById('site-host'),
+        localTime: document.getElementById('local-time'),
+        localDate: document.getElementById('local-date'),
+        localTz: document.getElementById('local-tz'),
+        utcTime: document.getElementById('utc-time'),
+        utcDate: document.getElementById('utc-date'),
+        checkBtn: document.getElementById('check-btn'),
+        checkBtnText: document.getElementById('check-btn-text'),
+        checkStatus: document.getElementById('check-status'),
+        checkCode: document.getElementById('check-code'),
+        checkLatency: document.getElementById('check-latency'),
+        checkNote: document.getElementById('check-note'),
+        envUrl: document.getElementById('env-url'),
+        envProtocol: document.getElementById('env-protocol'),
+        envOnline: document.getElementById('env-online'),
+        envScreen: document.getElementById('env-screen'),
+        envViewport: document.getElementById('env-viewport'),
+        envLang: document.getElementById('env-lang'),
+      };
+
+      const formatOffset = (minutes) => {
+        const sign = minutes <= 0 ? '+' : '-';
+        const abs = Math.abs(minutes);
+        return `UTC${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
+      };
+
+      function updateClock() {
+        const now = new Date();
+        el.localTime.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        el.localDate.textContent = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        el.utcTime.textContent = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}:${pad(now.getUTCSeconds())}`;
+        el.utcDate.textContent = `${now.getUTCFullYear()}-${pad(now.getUTCMonth() + 1)}-${pad(now.getUTCDate())}`;
+        el.localTz.textContent = formatOffset(now.getTimezoneOffset());
+      }
+
+      function renderPill(container, text, level) {
+        container.textContent = '';
+        const span = document.createElement('span');
+        span.className = `pill-tag ${level}`;
+        span.textContent = text;
+        container.appendChild(span);
+      }
+
+      function updateEnv() {
+        el.siteHost.textContent = window.location.hostname || 'starryskye.xn--0iv.gay';
+        el.envUrl.textContent = window.location.href;
+        const proto = window.location.protocol;
+        if (proto === 'https:') {
+          renderPill(el.envProtocol, 'HTTPS (安全)', 'ok');
+        } else if (proto === 'http:') {
+          renderPill(el.envProtocol, 'HTTP (未加密)', 'warn');
+        } else {
+          renderPill(el.envProtocol, `${proto.replace(':', '').toUpperCase()} (本地)`, 'warn');
+        }
+        renderPill(el.envOnline, navigator.onLine ? '在线 Online' : '离线 Offline', navigator.onLine ? 'ok' : 'err');
+        const dpr = window.devicePixelRatio ? ` @${Number(window.devicePixelRatio.toFixed(2))}x` : '';
+        el.envScreen.textContent = `${window.screen.width} × ${window.screen.height}${dpr}`;
+        el.envViewport.textContent = `${window.innerWidth} × ${window.innerHeight}`;
+        el.envLang.textContent = navigator.language || '--';
+      }
+
+      function setBadge(state, label) {
+        el.badge.classList.remove('is-checking', 'is-error', 'is-warn');
+        if (state === 'checking') el.badge.classList.add('is-checking');
+        if (state === 'error') el.badge.classList.add('is-error');
+        if (state === 'warn') el.badge.classList.add('is-warn');
+        el.badgeText.textContent = label;
+      }
+
+      let isChecking = false;
+
+      async function runCheck() {
+        if (isChecking) return;
+        isChecking = true;
+        el.checkBtn.disabled = true;
+        el.checkBtn.classList.add('loading');
+        el.checkBtnText.textContent = '检测中…';
+        el.checkStatus.className = 'metric-val warn';
+        el.checkStatus.textContent = '检测中';
+        el.checkCode.className = 'metric-val';
+        el.checkCode.textContent = '--';
+        el.checkLatency.className = 'metric-val';
+        el.checkLatency.textContent = '-- ms';
+        setBadge('checking', 'CHECKING · 检测中');
+
+        if (window.location.protocol === 'file:') {
+          el.checkStatus.textContent = '本地预览';
+          el.checkCode.textContent = 'N/A';
+          el.checkNote.textContent = '当前为本地 file:// 打开模式，部署后可执行同源 HTTP 检测。';
+          setBadge('warn', 'LOCAL PREVIEW');
+          el.checkBtn.disabled = false;
+          el.checkBtn.classList.remove('loading');
+          el.checkBtnText.textContent = '重新自检';
+          isChecking = false;
+          return;
+        }
+
+        const targetUrl = new URL(window.location.pathname || '/status.html', window.location.origin);
+        targetUrl.searchParams.set('_ping', String(Date.now()));
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        const start = performance.now();
+
+        try {
+          let method = 'HEAD';
+          let res = await fetch(targetUrl.toString(), { method, cache: 'no-store', signal: controller.signal });
+          if (res.status === 405 || res.status === 501) {
+            method = 'GET';
+            res = await fetch(targetUrl.toString(), { method, cache: 'no-store', signal: controller.signal });
+          }
+          const latency = Math.max(1, Math.round(performance.now() - start));
+          const now = new Date();
+          const checkedAt = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+          el.checkCode.textContent = `${res.status}${res.statusText ? ' ' + res.statusText : ''}`;
+          el.checkLatency.textContent = `${latency} ms`;
+
+          if (res.ok) {
+            el.checkStatus.className = 'metric-val ok';
+            el.checkStatus.textContent = '连通正常';
+            el.checkCode.className = 'metric-val ok';
+            el.checkLatency.className = latency < 600 ? 'metric-val ok' : 'metric-val warn';
+            el.checkNote.textContent = `最近检测 ${checkedAt} · ${method} 同源请求成功`;
+            setBadge('ok', 'ONLINE · DEPLOYED');
+          } else {
+            el.checkStatus.className = 'metric-val warn';
+            el.checkStatus.textContent = '响应异常';
+            el.checkCode.className = 'metric-val warn';
+            el.checkNote.textContent = `最近检测 ${checkedAt} · 收到非 2xx 状态码`;
+            setBadge('error', `HTTP ${res.status}`);
+          }
+        } catch (err) {
+          const now = new Date();
+          const checkedAt = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+          const isAbort = err && err.name === 'AbortError';
+          el.checkStatus.className = 'metric-val err';
+          el.checkStatus.textContent = isAbort ? '请求超时' : '连接失败';
+          el.checkCode.className = 'metric-val err';
+          el.checkNote.textContent = `最近检测 ${checkedAt} · ${isAbort ? '超过 8s 未响应' : (err && err.message ? err.message : '网络异常')}`;
+          setBadge('error', 'CHECK FAILED');
+        } finally {
+          clearTimeout(timer);
+          el.checkBtn.disabled = false;
+          el.checkBtn.classList.remove('loading');
+          el.checkBtnText.textContent = '重新自检';
+          isChecking = false;
+        }
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+      updateEnv();
+      window.addEventListener('online', updateEnv);
+      window.addEventListener('offline', updateEnv);
+      window.addEventListener('resize', updateEnv);
+      el.checkBtn.addEventListener('click', runCheck);
+      runCheck();
+    })();
+  </script>
+</body>
+</html>

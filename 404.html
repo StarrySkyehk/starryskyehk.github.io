@@ -3,228 +3,79 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f7f4fb" />
   <title>404 未找到页面 · StarrySkyehk</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f59e0b'/%3E%3C/svg%3E" />
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --surface-subtle: #f1f3f6;
-      --border: #e5e7eb;
-      --text: #111827;
-      --text-muted: #6b7280;
-      --text-subtle: #9ca3af;
-      --accent: #111827;
-      --accent-text: #ffffff;
-      --accent-hover: #1f2937;
-      --warn: #d97706;
-      --warn-bg: rgba(217, 119, 6, 0.1);
-      --warn-ring: rgba(217, 119, 6, 0.25);
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04);
-      --radius: 16px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b0d12;
-        --surface: #12161f;
-        --surface-subtle: #181d29;
-        --border: #232a38;
-        --text: #f3f4f6;
-        --text-muted: #9ca3af;
-        --text-subtle: #6b7280;
-        --accent: #f3f4f6;
-        --accent-text: #0b0d12;
-        --accent-hover: #e5e7eb;
-        --warn: #f59e0b;
-        --warn-bg: rgba(245, 158, 11, 0.12);
-        --warn-ring: rgba(245, 158, 11, 0.3);
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
-      }
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-    }
-
-    body {
-      font-family: var(--sans);
-      background-color: var(--bg);
-      background-image: radial-gradient(circle at 50% 0%, var(--warn-bg), transparent 48%);
-      color: var(--text);
-      line-height: 1.6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .card {
-      width: 100%;
-      max-width: 520px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 32px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .status-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--warn-bg);
-      color: var(--warn);
-      border: 1px solid var(--warn-ring);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      font-family: var(--mono);
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .site-tag {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--text-subtle);
-    }
-
-    .code {
-      font-family: var(--mono);
-      font-size: clamp(44px, 10vw, 60px);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      color: var(--text);
-      margin: 4px 0 0;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    p {
-      margin: 0;
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    .path-box {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-family: var(--mono);
-      font-size: 13px;
-      color: var(--text);
-      word-break: break-all;
-    }
-
-    .actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 4px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid transparent;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background: var(--surface-subtle);
-      color: var(--text);
-      border-color: var(--border);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--text-subtle);
-    }
-
-    a:focus-visible {
-      outline: 2px solid var(--warn);
-      outline-offset: 2px;
-    }
-  </style>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23f472b6'/%3E%3Cstop offset='.5' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2360a5fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='10' fill='url(%23g)'/%3E%3Cpath d='M16 7l2.1 6.4L24.5 16l-6.4 2.1L16 24.5l-2.1-6.4L7.5 16l6.4-2.6z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+  <script>
+    (() => {
+      try {
+        if (localStorage.getItem('starry_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          const m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', '#121324');
+        }
+      } catch {}
+    })();
+  </script>
 </head>
 <body>
-  <main class="card">
-    <div class="status-row">
-      <div class="badge">
-        <span class="dot" aria-hidden="true"></span>
-        <span>HTTP 404 · NOT FOUND</span>
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="stars" id="star-layer"></div>
+  </div>
+
+  <header class="nav-wrap">
+    <nav class="nav glass" aria-label="顶部导航">
+      <a class="brand" href="/">
+        <span class="brand-mark">
+          <img src="https://avatars.githubusercontent.com/u/156281620?v=4" alt="StarrySkyehk 的头像" />
+        </span>
+        <span>StarrySkyehk</span>
+      </a>
+      <div class="nav-actions">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="切换为深色模式" title="切换为深色模式">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
       </div>
-      <span class="site-tag">starryskyehk.github.io</span>
-    </div>
+    </nav>
+  </header>
 
-    <div>
-      <div class="code" aria-hidden="true">404</div>
-      <h1>未找到该页面</h1>
-    </div>
+  <main class="standalone-main">
+    <section class="standalone-card narrow glass" aria-labelledby="err-title">
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <div class="status-badge-pill is-warn">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>HTTP 404 · NOT FOUND</span>
+        </div>
+        <span style="font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);">starryskye.xn--0iv.gay</span>
+      </div>
 
-    <p>你访问的路径不存在或已被移除，请检查地址是否正确或返回首页。</p>
+      <div class="error-code" aria-hidden="true">404</div>
+      <h1 id="err-title" class="section-title" style="font-size: 22px;">这片星空里没有找到该页面</h1>
+      <p class="section-desc" style="margin-top: 8px;">你访问的地址可能已移动或不存在，可以检查路径后重试，或回到主页继续浏览。</p>
 
-    <div class="path-box" id="missing-path">/</div>
+      <div class="path-box" id="missing-path">/</div>
 
-    <div class="actions">
-      <a class="btn btn-primary" href="/">返回首页</a>
-      <a class="btn btn-secondary" href="https://github.com/StarrySkyehk/starryskyehk.github.io" target="_blank" rel="noopener noreferrer">查看 GitHub 仓库</a>
-    </div>
+      <div class="hero-actions" style="margin-top: 22px;">
+        <a class="btn btn-primary" href="/">返回首页</a>
+        <a class="btn btn-glass" href="/status.html">站点状态自检</a>
+      </div>
+    </section>
   </main>
 
+  <script src="/assets/js/theme.js"></script>
   <script>
     (() => {
       const target = document.getElementById('missing-path');

@@ -3,792 +3,217 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="StarrySkyehk GitHub Pages 连通性与部署状态测试页" />
-  <title>部署成功 · StarrySkyehk</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%2322c55e'/%3E%3C/svg%3E" />
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --surface-subtle: #f1f3f6;
-      --border: #e5e7eb;
-      --text: #111827;
-      --text-muted: #6b7280;
-      --text-subtle: #9ca3af;
-      --accent: #111827;
-      --accent-text: #ffffff;
-      --accent-hover: #1f2937;
-      --ok: #16a34a;
-      --ok-bg: rgba(22, 163, 74, 0.1);
-      --ok-ring: rgba(22, 163, 74, 0.25);
-      --warn: #d97706;
-      --warn-bg: rgba(217, 119, 6, 0.1);
-      --warn-ring: rgba(217, 119, 6, 0.25);
-      --err: #dc2626;
-      --err-bg: rgba(220, 38, 38, 0.1);
-      --err-ring: rgba(220, 38, 38, 0.25);
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04);
-      --radius: 16px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b0d12;
-        --surface: #12161f;
-        --surface-subtle: #181d29;
-        --border: #232a38;
-        --text: #f3f4f6;
-        --text-muted: #9ca3af;
-        --text-subtle: #6b7280;
-        --accent: #f3f4f6;
-        --accent-text: #0b0d12;
-        --accent-hover: #e5e7eb;
-        --ok: #22c55e;
-        --ok-bg: rgba(34, 197, 94, 0.12);
-        --ok-ring: rgba(34, 197, 94, 0.3);
-        --warn: #f59e0b;
-        --warn-bg: rgba(245, 158, 11, 0.12);
-        --warn-ring: rgba(245, 158, 11, 0.3);
-        --err: #f87171;
-        --err-bg: rgba(248, 113, 113, 0.12);
-        --err-ring: rgba(248, 113, 113, 0.3);
-        --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.35);
-      }
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-    }
-
-    body {
-      font-family: var(--sans);
-      background-color: var(--bg);
-      background-image: radial-gradient(circle at 50% 0%, var(--ok-bg), transparent 48%);
-      color: var(--text);
-      line-height: 1.6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 720px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 28px;
-    }
-
-    /* Header / Deployment status */
-    .header {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .status-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--ok-bg);
-      color: var(--ok);
-      border: 1px solid var(--ok-ring);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      font-family: var(--mono);
-    }
-
-    .badge.is-checking {
-      background: var(--warn-bg);
-      color: var(--warn);
-      border-color: var(--warn-ring);
-    }
-
-    .badge.is-error {
-      background: var(--err-bg);
-      color: var(--err);
-      border-color: var(--err-ring);
-    }
-
-    .dot {
-      position: relative;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      flex-shrink: 0;
-    }
-
-    .dot::after {
-      content: "";
-      position: absolute;
-      inset: -4px;
-      border-radius: 50%;
-      border: 2px solid currentColor;
-      opacity: 0;
-      animation: pulse 2.2s ease-out infinite;
-    }
-
-    @keyframes pulse {
-      0% { transform: scale(0.6); opacity: 0.65; }
-      100% { transform: scale(1.65); opacity: 0; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .dot::after {
-        animation: none;
-      }
-      .spinner {
-        animation: none;
-      }
-    }
-
-    .site-tag {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--text-subtle);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(24px, 4vw, 30px);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
-    }
-
-    .subtitle {
-      margin: 0;
-      color: var(--text-muted);
-      font-size: 15px;
-    }
-
-    /* Clocks */
-    .clock-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 20px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-    }
-
-    .clock-box {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
-
-    .label {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .label span.en {
-      font-family: var(--mono);
-      font-weight: 500;
-      color: var(--text-subtle);
-    }
-
-    .time-value {
-      font-family: var(--mono);
-      font-variant-numeric: tabular-nums;
-      font-size: clamp(18px, 3vw, 22px);
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--text);
-    }
-
-    .date-value {
-      font-family: var(--mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Connectivity check panel */
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 600;
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-
-    .section-title small {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-subtle);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid transparent;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-family: var(--sans);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
-    }
-
-    .btn:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-
-    .btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .btn:focus-visible,
-    a:focus-visible {
-      outline: 2px solid var(--ok);
-      outline-offset: 2px;
-    }
-
-    .spinner {
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      border: 2px solid currentColor;
-      border-right-color: transparent;
-      display: none;
-      animation: spin 0.7s linear infinite;
-    }
-
-    .btn.loading .spinner {
-      display: inline-block;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .metric {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-
-    .metric-val {
-      font-family: var(--mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .metric-val.ok { color: var(--ok); }
-    .metric-val.warn { color: var(--warn); }
-    .metric-val.err { color: var(--err); }
-
-    .check-note {
-      margin: 12px 0 0;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-family: var(--mono);
-    }
-
-    /* Environment info table */
-    .info-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 0;
-    }
-
-    .info-item {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-    }
-
-    .info-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .info-item:first-child {
-      padding-top: 0;
-    }
-
-    .info-key {
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .info-val {
-      font-family: var(--mono);
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-      text-align: right;
-      word-break: break-all;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .pill.ok {
-      background: var(--ok-bg);
-      color: var(--ok);
-    }
-
-    .pill.warn {
-      background: var(--warn-bg);
-      color: var(--warn);
-    }
-
-    .pill.err {
-      background: var(--err-bg);
-      color: var(--err);
-    }
-
-    /* Footer */
-    .footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 4px 4px 0;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .repo-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--text);
-      text-decoration: none;
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      transition: border-color 0.15s ease, background-color 0.15s ease;
-    }
-
-    .repo-link:hover {
-      border-color: var(--text-subtle);
-      background: var(--surface-subtle);
-    }
-
-    .repo-link svg {
-      width: 15px;
-      height: 15px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
-
-    @media (max-width: 560px) {
-      .card {
-        padding: 20px;
-      }
-      .clock-grid {
-        grid-template-columns: 1fr;
-      }
-      .metrics-grid {
-        grid-template-columns: 1fr;
-      }
-      .info-item {
-        flex-direction: column;
-        gap: 2px;
-      }
-      .info-val {
-        text-align: left;
-      }
-    }
-  </style>
-</head>
-<body>
-  <main class="container">
-    <!-- 状态总览 & 实时时钟 -->
-    <section class="card header" aria-labelledby="page-title">
-      <div class="status-row">
-        <div id="status-badge" class="badge" role="status" aria-live="polite">
-          <span class="dot" aria-hidden="true"></span>
-          <span id="status-badge-text">ONLINE · DEPLOYED</span>
-        </div>
-        <span class="site-tag">starryskyehk.github.io</span>
-      </div>
-
-      <div>
-        <h1 id="page-title">GitHub Pages 部署成功</h1>
-        <p class="subtitle">当前站点已正常响应。这是一个零依赖的极简连通性测试页，方便验证静态托管、HTTPS 与网络访问状态。</p>
-      </div>
-
-      <div class="clock-grid">
-        <div class="clock-box">
-          <div class="label">
-            <span>本地时间</span>
-            <span class="en" id="local-tz">LOCAL</span>
-          </div>
-          <div class="time-value" id="local-time">--:--:--</div>
-          <div class="date-value" id="local-date">----/--/--</div>
-        </div>
-        <div class="clock-box">
-          <div class="label">
-            <span>世界协调时</span>
-            <span class="en">UTC</span>
-          </div>
-          <div class="time-value" id="utc-time">--:--:--</div>
-          <div class="date-value" id="utc-date">----/--/--</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 连通性自检 -->
-    <section class="card" aria-labelledby="check-title">
-      <div class="section-head">
-        <h2 id="check-title" class="section-title">
-          连通性自检 <small>PING / HTTP</small>
-        </h2>
-        <button id="check-btn" class="btn" type="button">
-          <span class="spinner" aria-hidden="true"></span>
-          <span id="check-btn-text">重新自检</span>
-        </button>
-      </div>
-
-      <div class="metrics-grid" aria-live="polite">
-        <div class="metric">
-          <div class="label"><span>检测结果</span><span class="en">STATUS</span></div>
-          <div class="metric-val" id="check-status">等待检测</div>
-        </div>
-        <div class="metric">
-          <div class="label"><span>HTTP 状态码</span><span class="en">CODE</span></div>
-          <div class="metric-val" id="check-code">--</div>
-        </div>
-        <div class="metric">
-          <div class="label"><span>响应延迟</span><span class="en">LATENCY</span></div>
-          <div class="metric-val" id="check-latency">-- ms</div>
-        </div>
-      </div>
-      <p id="check-note" class="check-note">正在初始化同源请求检测…</p>
-    </section>
-
-    <!-- 基础环境信息 -->
-    <section class="card" aria-labelledby="env-title">
-      <div class="section-head" style="margin-bottom: 12px;">
-        <h2 id="env-title" class="section-title">
-          访问环境信息 <small>CLIENT ENV</small>
-        </h2>
-      </div>
-
-      <ul class="info-list">
-        <li class="info-item">
-          <span class="info-key">当前地址 URL</span>
-          <span class="info-val" id="env-url">--</span>
-        </li>
-        <li class="info-item">
-          <span class="info-key">传输协议 Protocol</span>
-          <span class="info-val" id="env-protocol">--</span>
-        </li>
-        <li class="info-item">
-          <span class="info-key">网络状态 Network</span>
-          <span class="info-val" id="env-online">--</span>
-        </li>
-        <li class="info-item">
-          <span class="info-key">屏幕分辨率 Screen</span>
-          <span class="info-val" id="env-screen">--</span>
-        </li>
-        <li class="info-item">
-          <span class="info-key">视口尺寸 Viewport</span>
-          <span class="info-val" id="env-viewport">--</span>
-        </li>
-        <li class="info-item">
-          <span class="info-key">语言偏好 Language</span>
-          <span class="info-val" id="env-lang">--</span>
-        </li>
-      </ul>
-    </section>
-
-    <!-- 页脚 & 仓库快捷链接 -->
-    <footer class="footer">
-      <span>由 GitHub Pages 静态托管 · 单文件测试页</span>
-      <a class="repo-link" href="https://github.com/StarrySkyehk/starryskyehk.github.io" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
-        </svg>
-        <span>StarrySkyehk/starryskyehk.github.io</span>
-      </a>
-    </footer>
-  </main>
-
+  <meta name="theme-color" content="#f7f4fb" />
+  <meta name="description" content="StarrySkyehk 的个人网站与开源作品集，展示 iOS 原生工具、跨平台桌面应用与趣味插件。" />
+  <meta property="og:title" content="StarrySkyehk · 个人主页与作品集" />
+  <meta property="og:description" content="独立开发者 · 打造顺手、零冗余、本地优先的 iOS 与跨平台工具。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://starryskye.xn--0iv.gay/" />
+  <title>StarrySkyehk · 个人主页与作品集</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23f472b6'/%3E%3Cstop offset='.5' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2360a5fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='10' fill='url(%23g)'/%3E%3Cpath d='M16 7l2.1 6.4L24.5 16l-6.4 2.1L16 24.5l-2.1-6.4L7.5 16l6.4-2.6z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="assets/css/style.css" />
   <script>
     (() => {
-      const pad = (n) => String(n).padStart(2, '0');
-
-      const el = {
-        badge: document.getElementById('status-badge'),
-        badgeText: document.getElementById('status-badge-text'),
-        localTime: document.getElementById('local-time'),
-        localDate: document.getElementById('local-date'),
-        localTz: document.getElementById('local-tz'),
-        utcTime: document.getElementById('utc-time'),
-        utcDate: document.getElementById('utc-date'),
-        checkBtn: document.getElementById('check-btn'),
-        checkBtnText: document.getElementById('check-btn-text'),
-        checkStatus: document.getElementById('check-status'),
-        checkCode: document.getElementById('check-code'),
-        checkLatency: document.getElementById('check-latency'),
-        checkNote: document.getElementById('check-note'),
-        envUrl: document.getElementById('env-url'),
-        envProtocol: document.getElementById('env-protocol'),
-        envOnline: document.getElementById('env-online'),
-        envScreen: document.getElementById('env-screen'),
-        envViewport: document.getElementById('env-viewport'),
-        envLang: document.getElementById('env-lang'),
-      };
-
-      const formatOffset = (minutes) => {
-        const sign = minutes <= 0 ? '+' : '-';
-        const abs = Math.abs(minutes);
-        return `UTC${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
-      };
-
-      function updateClock() {
-        const now = new Date();
-        el.localTime.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-        el.localDate.textContent = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-        el.utcTime.textContent = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}:${pad(now.getUTCSeconds())}`;
-        el.utcDate.textContent = `${now.getUTCFullYear()}-${pad(now.getUTCMonth() + 1)}-${pad(now.getUTCDate())}`;
-        el.localTz.textContent = formatOffset(now.getTimezoneOffset());
-      }
-
-      function renderPill(container, text, level) {
-        container.textContent = '';
-        const span = document.createElement('span');
-        span.className = `pill ${level}`;
-        span.textContent = text;
-        container.appendChild(span);
-      }
-
-      function updateEnv() {
-        el.envUrl.textContent = window.location.href;
-
-        const proto = window.location.protocol;
-        if (proto === 'https:') {
-          renderPill(el.envProtocol, 'HTTPS (安全)', 'ok');
-        } else if (proto === 'http:') {
-          renderPill(el.envProtocol, 'HTTP (未加密)', 'warn');
-        } else {
-          renderPill(el.envProtocol, `${proto.replace(':', '').toUpperCase()} (本地)`, 'warn');
+      try {
+        if (localStorage.getItem('starry_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          const m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', '#121324');
         }
-
-        if (navigator.onLine) {
-          renderPill(el.envOnline, '在线 Online', 'ok');
-        } else {
-          renderPill(el.envOnline, '离线 Offline', 'err');
-        }
-
-        const dpr = window.devicePixelRatio ? ` @${Number(window.devicePixelRatio.toFixed(2))}x` : '';
-        el.envScreen.textContent = `${window.screen.width} × ${window.screen.height}${dpr}`;
-        el.envViewport.textContent = `${window.innerWidth} × ${window.innerHeight}`;
-        el.envLang.textContent = navigator.language || '--';
-      }
-
-      function setBadge(state, label) {
-        el.badge.classList.remove('is-checking', 'is-error');
-        if (state === 'checking') el.badge.classList.add('is-checking');
-        if (state === 'error') el.badge.classList.add('is-error');
-        el.badgeText.textContent = label;
-      }
-
-      let isChecking = false;
-
-      async function runCheck() {
-        if (isChecking) return;
-        isChecking = true;
-
-        el.checkBtn.disabled = true;
-        el.checkBtn.classList.add('loading');
-        el.checkBtnText.textContent = '检测中…';
-        el.checkStatus.className = 'metric-val warn';
-        el.checkStatus.textContent = '检测中';
-        el.checkCode.className = 'metric-val';
-        el.checkCode.textContent = '--';
-        el.checkLatency.className = 'metric-val';
-        el.checkLatency.textContent = '-- ms';
-        setBadge('checking', 'CHECKING · 检测中');
-
-        if (window.location.protocol === 'file:') {
-          el.checkStatus.className = 'metric-val warn';
-          el.checkStatus.textContent = '本地预览';
-          el.checkCode.textContent = 'N/A';
-          el.checkLatency.textContent = '-- ms';
-          el.checkNote.textContent = '当前为本地 file:// 打开模式，部署到 GitHub Pages 后可执行同源 HTTP 检测。';
-          setBadge('ok', 'LOCAL PREVIEW');
-          el.checkBtn.disabled = false;
-          el.checkBtn.classList.remove('loading');
-          el.checkBtnText.textContent = '重新自检';
-          isChecking = false;
-          return;
-        }
-
-        const targetUrl = new URL(window.location.pathname || '/', window.location.origin);
-        targetUrl.searchParams.set('_ping', String(Date.now()));
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 8000);
-        const start = performance.now();
-
-        try {
-          let method = 'HEAD';
-          let res = await fetch(targetUrl.toString(), {
-            method,
-            cache: 'no-store',
-            signal: controller.signal,
-          });
-
-          if (res.status === 405 || res.status === 501) {
-            method = 'GET';
-            res = await fetch(targetUrl.toString(), {
-              method,
-              cache: 'no-store',
-              signal: controller.signal,
-            });
-          }
-
-          const latency = Math.max(1, Math.round(performance.now() - start));
-          const now = new Date();
-          const checkedAt = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-
-          el.checkCode.textContent = `${res.status}${res.statusText ? ' ' + res.statusText : ''}`;
-          el.checkLatency.textContent = `${latency} ms`;
-
-          if (res.ok) {
-            el.checkStatus.className = 'metric-val ok';
-            el.checkStatus.textContent = '连通正常';
-            el.checkCode.className = 'metric-val ok';
-            el.checkLatency.className = latency < 600 ? 'metric-val ok' : 'metric-val warn';
-            el.checkNote.textContent = `最近检测 ${checkedAt} · ${method} 同源请求成功`;
-            setBadge('ok', 'ONLINE · DEPLOYED');
-          } else {
-            el.checkStatus.className = 'metric-val warn';
-            el.checkStatus.textContent = '响应异常';
-            el.checkCode.className = 'metric-val warn';
-            el.checkNote.textContent = `最近检测 ${checkedAt} · 收到非 2xx 状态码`;
-            setBadge('error', `HTTP ${res.status}`);
-          }
-        } catch (err) {
-          const now = new Date();
-          const checkedAt = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-          const isAbort = err && err.name === 'AbortError';
-          el.checkStatus.className = 'metric-val err';
-          el.checkStatus.textContent = isAbort ? '请求超时' : '连接失败';
-          el.checkCode.className = 'metric-val err';
-          el.checkCode.textContent = 'ERR';
-          el.checkNote.textContent = `最近检测 ${checkedAt} · ${isAbort ? '超过 8s 未响应' : (err && err.message ? err.message : '网络异常')}`;
-          setBadge('error', 'CHECK FAILED');
-        } finally {
-          clearTimeout(timer);
-          el.checkBtn.disabled = false;
-          el.checkBtn.classList.remove('loading');
-          el.checkBtnText.textContent = '重新自检';
-          isChecking = false;
-        }
-      }
-
-      updateClock();
-      setInterval(updateClock, 1000);
-      updateEnv();
-
-      window.addEventListener('online', updateEnv);
-      window.addEventListener('offline', updateEnv);
-      window.addEventListener('resize', updateEnv);
-      el.checkBtn.addEventListener('click', runCheck);
-
-      runCheck();
+      } catch {}
     })();
   </script>
+</head>
+<body>
+  <!-- 樱花粉紫蓝柔和流光背景与轻盈星点 -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="stars" id="star-layer"></div>
+  </div>
+
+  <!-- 悬浮毛玻璃导航栏 -->
+  <header class="nav-wrap">
+    <nav class="nav glass" aria-label="主导航">
+      <a class="brand" href="#hero">
+        <span class="brand-mark">
+          <img data-avatar src="https://avatars.githubusercontent.com/u/156281620?v=4" alt="StarrySkyehk 的头像" />
+        </span>
+        <span id="brand-name">StarrySkyehk</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a class="is-active" href="#hero">首页</a></li>
+        <li><a href="#projects">作品</a></li>
+        <li><a href="#skills">技能</a></li>
+        <li><a href="#timeline">历程</a></li>
+        <li><a href="#contact">联系</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" data-theme-toggle aria-label="切换为深色模式" title="切换为深色模式">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-label="展开菜单" aria-expanded="false" aria-controls="mobile-menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" class="mobile-menu glass" role="menu">
+      <a href="#hero">首页</a>
+      <a href="#projects">作品</a>
+      <a href="#skills">技能</a>
+      <a href="#timeline">历程</a>
+      <a href="#contact">联系</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero 首屏个人名片 -->
+    <section id="hero" class="hero">
+      <div class="container">
+        <div class="hero-card glass">
+          <div class="avatar-wrap">
+            <img class="avatar" data-avatar src="https://avatars.githubusercontent.com/u/156281620?v=4" alt="StarrySkyehk 的头像" />
+          </div>
+
+          <div class="hero-content">
+            <p class="hero-kicker" id="hero-kicker">独立开发者 · iOS & 跨平台工具爱好者</p>
+            <h1 class="hero-title" id="hero-name">StarrySkyehk</h1>
+            <p class="hero-tagline">
+              <span id="hero-tagline-text">打造顺手、零冗余、本地优先的原生工具</span><span class="cursor" aria-hidden="true"></span>
+            </p>
+            <p class="hero-bio" id="hero-bio">
+              热衷于用 Swift / SwiftUI、Metal、Rust 和 JavaScript 打造干净克制的效率工具与小应用。
+            </p>
+
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#projects">
+                <span>浏览作品集</span>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3.5 8h9M8.5 4l4 4-4 4" />
+                </svg>
+              </a>
+              <a id="hero-github-btn" class="btn btn-glass" href="https://github.com/StarrySkyehk" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+                </svg>
+                <span>GitHub 主页</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-subgrid">
+          <div class="stats-strip glass" id="stats-strip" aria-label="概览信息"></div>
+
+          <button id="hitokoto-card" class="hitokoto-card glass" type="button" title="点击换一句每日一言">
+            <div class="hitokoto-top">
+              <span>HITOKOTO · 每日一言</span>
+              <span id="hitokoto-hint">点击换一句</span>
+            </div>
+            <p class="hitokoto-text" id="hitokoto-text">“保持好奇心，把每一个灵光一现做成能跑起来的小东西。”</p>
+            <div class="hitokoto-from" id="hitokoto-from">— StarrySkyehk</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 精选项目作品集 -->
+    <section id="projects" class="section reveal">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">SELECTED WORKS</p>
+            <h2 class="section-title">精选项目作品</h2>
+            <p class="section-desc">精选自 GitHub 公开仓库，涵盖 iOS 原生工具、跨平台桌面与效率插件。</p>
+          </div>
+          <div id="filter-bar" class="filter-bar" role="group" aria-label="按分类筛选项目"></div>
+        </div>
+
+        <div id="projects-grid" class="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- 技能栈 -->
+    <section id="skills" class="section reveal">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">TECH STACK</p>
+            <h2 class="section-title">技能栈与常用工具</h2>
+            <p class="section-desc">偏爱本地优先、零冗余依赖与自动化构建的开发工作流。</p>
+          </div>
+        </div>
+
+        <div id="skills-grid" class="skills-grid"></div>
+      </div>
+    </section>
+
+    <!-- 开发历程时间轴 -->
+    <section id="timeline" class="section reveal">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">TIMELINE</p>
+            <h2 class="section-title">开发历程与足迹</h2>
+            <p class="section-desc">基于公开仓库时间线整理，可在 data/profile.js 中随时补充个人经历。</p>
+          </div>
+        </div>
+
+        <div class="timeline-card glass">
+          <ol id="timeline-list" class="timeline"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 联系方式与社交链接 -->
+    <section id="contact" class="section reveal">
+      <div class="container">
+        <div class="contact-card glass">
+          <p class="section-eyebrow" style="margin: 0;">CONTACT & LINKS</p>
+          <h2 class="contact-title">保持联系，一起折腾好玩的想法</h2>
+          <p class="contact-desc">如果你对某个开源项目感兴趣、想提建议，或者发现了 Bug，欢迎通过 GitHub Issue 或仓库直接联系我。</p>
+          <div id="social-list" class="social-list"></div>
+          <p class="contact-note">
+            预留的邮箱、B站、X 与 Telegram 入口已写在 <code>data/profile.js</code> 注释中，随时取消注释即可启用。
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span>© 2027 <span id="footer-owner">StarrySkyehk</span> · <span id="footer-domain">starryskye.xn--0iv.gay</span></span>
+        <div class="footer-links">
+          <a href="status.html">
+            <span class="status-mini-dot" aria-hidden="true"></span>
+            <span>站点状态与连通性自检</span>
+          </a>
+          <a href="https://github.com/StarrySkyehk/starryskyehk.github.io" target="_blank" rel="noopener noreferrer">网站源码</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data/profile.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/main.js"></script>
 </body>
 </html>
