@@ -104,7 +104,8 @@ export const friendsData: FriendItem[] = [
 		"tags": [
 			"Docs",
 			"Reference"
-		]
+		],
+		"hidden": true
 	}
 ];
 
