@@ -80,7 +80,8 @@ export const friendsData: FriendItem[] = [
 		"tags": [
 			"Framework",
 			"JavaScript"
-		]
+		],
+		"hidden": true
 	},
 	{
 		"id": 7,
