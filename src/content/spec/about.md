@@ -10,7 +10,7 @@
 
 ## 关于本站
 
-- **域名**：https://starryskye.xn--0iv.gay/
+- **域名**：[`https://starryskye.xn--0iv.gay/`](https://starryskye.xn--0iv.gay/)
 - **框架与主题**：基于 **Astro** 构建，使用开源主题 [Mizuki](https://github.com/matsuzaka-yuki/Mizuki)（Apache-2.0）
 - **部署方式**：托管于 GitHub Pages，推送到 `main` 分支后由 GitHub Actions 自动构建并强制开启 HTTPS
 - **连通性自检**：保留了极简测试工具页 [/status.html](/status.html)
