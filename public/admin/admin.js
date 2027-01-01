@@ -566,6 +566,43 @@
     }
   }
 
+  function syncPostHideBtn() {
+    const btn = $('post-hide-btn');
+    if (!btn) return;
+    btn.classList.toggle('hidden', !activePost || activePost.isNew);
+    btn.textContent = $('pf-draft').checked ? '取消隐藏（发布）' : '隐藏文章';
+  }
+
+  async function togglePostHidden(path, nextDraft) {
+    try {
+      const f = await readRepoFile(path, true);
+      const { fm, extraFm, body } = parsePostFile(f.content);
+      fm.draft = nextDraft;
+      const updated = buildPostFile(fm, extraFm, body);
+      await writeRepoFile(path, updated, `${nextDraft ? 'Hide' : 'Show'} post ${path.split('/').pop()}`);
+      toast(nextDraft ? '文章已隐藏（转为草稿，前台不可见）' : '文章已恢复显示！', 'ok');
+      await loadPosts();
+    } catch (e) {
+      toast(`操作失败：${e.message}`, 'err');
+    }
+  }
+
+  async function toggleDataHidden(filePath, varName, matcher, nextHidden, label, reloadFn) {
+    try {
+      const f = await readRepoFile(filePath, true);
+      const list = extractAssignedLiteral(f.content, varName).value;
+      const target = list.find(matcher);
+      if (!target) return;
+      if (nextHidden) target.hidden = true;
+      else delete target.hidden;
+      await writeRepoFile(filePath, replaceAssignedLiteral(f.content, varName, list), `${nextHidden ? 'Hide' : 'Show'} ${label}`);
+      toast(nextHidden ? `已隐藏「${label}」，前台不再显示` : `已恢复显示「${label}」`, 'ok');
+      await reloadFn();
+    } catch (e) {
+      toast(`操作失败：${e.message}`, 'err');
+    }
+  }
+
   function renderPostCards(filter = '') {
     const grid = $('posts-card-grid');
     grid.textContent = '';
@@ -578,16 +615,40 @@
     list.forEach((p) => {
       const badges = makeEl('div', { class: 'tag-row' });
       if (p.pinned) badges.appendChild(makeEl('span', { class: 'badge pink', text: '置顶' }));
-      if (p.draft) badges.appendChild(makeEl('span', { class: 'badge warn', text: '草稿' }));
+      if (p.draft) badges.appendChild(makeEl('span', { class: 'badge warn', text: '已隐藏' }));
       if (p.category) badges.appendChild(makeEl('span', { class: 'badge blue', text: p.category }));
 
-      const card = makeEl('button', { class: 'post-card', type: 'button', onclick: () => openPostEditor(p.path) }, [
-        badges,
-        makeEl('h3', { text: p.title }),
-        makeEl('p', { text: p.desc || '点击编辑文章内容…' }),
-        makeEl('div', { class: 'post-card-meta' }, [
-          makeEl('span', { text: p.date || '无日期' }),
-          makeEl('span', { text: p.name }),
+      const card = makeEl('article', { class: `post-card${p.draft ? ' is-hidden-item' : ''}` }, [
+        makeEl('button', { class: 'post-card-main', type: 'button', onclick: () => openPostEditor(p.path) }, [
+          badges,
+          makeEl('h3', { text: p.title }),
+          makeEl('p', { text: p.desc || '点击编辑文章内容…' }),
+          makeEl('div', { class: 'post-card-meta' }, [
+            makeEl('span', { text: p.date || '无日期' }),
+            makeEl('span', { text: p.name }),
+          ]),
+        ]),
+        makeEl('div', { class: 'post-card-foot' }, [
+          makeEl('button', { class: 'btn btn-ghost btn-xs', type: 'button', text: '编辑', onclick: () => openPostEditor(p.path) }),
+          makeEl('div', { style: 'display:flex;gap:6px;' }, [
+            makeEl('button', {
+              class: 'btn btn-ghost btn-xs',
+              type: 'button',
+              text: p.draft ? '显示' : '隐藏',
+              onclick: () => togglePostHidden(p.path, !p.draft),
+            }),
+            makeEl('button', {
+              class: 'btn btn-danger btn-xs',
+              type: 'button',
+              text: '删除',
+              onclick: async () => {
+                if (!confirm(`确定删除文章「${p.title}」吗？`)) return;
+                await deleteRepoFile(p.path, p.sha, `Delete post ${p.path}`);
+                toast('已删除文章', 'ok');
+                loadPosts();
+              },
+            }),
+          ]),
         ]),
       ]);
       grid.appendChild(card);
@@ -654,6 +715,7 @@
     $('pf-draft').checked = Boolean(fm.draft);
     $('post-body-editor').value = bodyText || '';
     $('post-commit-msg').value = '';
+    syncPostHideBtn();
     renderPreview($('post-live-preview'), bodyText || '');
   }
 
@@ -704,7 +766,8 @@
       activePost.isNew = false;
       $('post-editor-path').textContent = activePost.path;
       $('post-delete-btn').classList.remove('hidden');
-      toast('文章已发布！约 1 分钟后更新上线', 'ok');
+      syncPostHideBtn();
+      toast(fm.draft ? '已保存为隐藏草稿，前台不可见' : '文章已发布！约 1 分钟后更新上线', 'ok');
     } catch (err) {
       toast(`发布失败：${err.message}`, 'err');
     } finally {
@@ -748,20 +811,29 @@
         const tags = Array.isArray(d.tags) && d.tags.length
           ? makeEl('div', { class: 'tag-row' }, d.tags.map((t) => makeEl('span', { class: 'tag', text: `#${t}` })))
           : null;
-        feed.appendChild(makeEl('article', { class: 'diary-item' }, [
+        feed.appendChild(makeEl('article', { class: `diary-item${d.hidden ? ' is-hidden-item' : ''}` }, [
           makeEl('div', { class: 'diary-head' }, [
-            makeEl('span', { text: meta }),
-            makeEl('button', {
-              class: 'btn btn-danger btn-xs', type: 'button', text: '删除',
-              onclick: async () => {
-                if (!confirm('删除这条日记？')) return;
-                const next = extractAssignedLiteral(files['src/data/diary.ts'].content, 'diaryData').value.filter((x) => x.id !== d.id);
-                const updated = replaceAssignedLiteral(files['src/data/diary.ts'].content, 'diaryData', next);
-                await writeRepoFile('src/data/diary.ts', updated, `Delete diary #${d.id}`);
-                toast('已删除动态', 'ok');
-                loadDiary();
-              },
-            }),
+            makeEl('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;' }, [
+              d.hidden ? makeEl('span', { class: 'badge warn', text: '已隐藏' }) : null,
+              makeEl('span', { text: meta }),
+            ]),
+            makeEl('div', { style: 'display:flex;gap:6px;' }, [
+              makeEl('button', {
+                class: 'btn btn-ghost btn-xs', type: 'button', text: d.hidden ? '显示' : '隐藏',
+                onclick: () => toggleDataHidden('src/data/diary.ts', 'diaryData', (x) => x.id === d.id, !d.hidden, `日记 #${d.id}`, loadDiary),
+              }),
+              makeEl('button', {
+                class: 'btn btn-danger btn-xs', type: 'button', text: '删除',
+                onclick: async () => {
+                  if (!confirm('删除这条日记？')) return;
+                  const next = extractAssignedLiteral(files['src/data/diary.ts'].content, 'diaryData').value.filter((x) => x.id !== d.id);
+                  const updated = replaceAssignedLiteral(files['src/data/diary.ts'].content, 'diaryData', next);
+                  await writeRepoFile('src/data/diary.ts', updated, `Delete diary #${d.id}`);
+                  toast('已删除动态', 'ok');
+                  loadDiary();
+                },
+              }),
+            ]),
           ]),
           makeEl('p', { class: 'diary-content', text: d.content }),
           imgs,
@@ -818,10 +890,10 @@
       list.forEach((p, idx) => {
         const statusLabel = p.status === 'completed' ? '已完成' : p.status === 'in-progress' ? '进行中' : '计划中';
         const statusCls = p.status === 'completed' ? 'ok' : p.status === 'in-progress' ? 'blue' : 'warn';
-        grid.appendChild(makeEl('article', { class: 'item-card' }, [
+        grid.appendChild(makeEl('article', { class: `item-card${p.hidden ? ' is-hidden-item' : ''}` }, [
           makeEl('div', { style: 'display:flex;justify-content:space-between;gap:8px;align-items:flex-start;' }, [
             makeEl('h3', { text: p.title }),
-            makeEl('span', { class: `badge ${statusCls}`, text: statusLabel }),
+            makeEl('span', { class: `badge ${p.hidden ? 'warn' : statusCls}`, text: p.hidden ? '已隐藏' : statusLabel }),
           ]),
           makeEl('p', { text: p.description }),
           makeEl('div', { class: 'tag-row' }, (p.techStack || []).map((t) => makeEl('span', { class: 'tag', text: t }))),
@@ -829,6 +901,10 @@
             makeEl('span', { class: 'badge pink', text: p.featured ? '精选' : p.category }),
             makeEl('div', { style: 'display:flex;gap:6px;' }, [
               makeEl('button', { class: 'btn btn-ghost btn-xs', type: 'button', text: '编辑', onclick: () => openProjectModal(list, idx) }),
+              makeEl('button', {
+                class: 'btn btn-ghost btn-xs', type: 'button', text: p.hidden ? '显示' : '隐藏',
+                onclick: () => toggleDataHidden('src/data/projects.ts', 'projectsData', (x) => x.id === p.id, !p.hidden, p.title, loadProjects),
+              }),
               makeEl('button', {
                 class: 'btn btn-danger btn-xs', type: 'button', text: '删',
                 onclick: async () => {
@@ -924,11 +1000,14 @@
       const f = await readRepoFile('src/data/friends.ts', true);
       const list = extractAssignedLiteral(f.content, 'friendsData').value;
       list.forEach((fr, idx) => {
-        grid.appendChild(makeEl('article', { class: 'item-card' }, [
+        grid.appendChild(makeEl('article', { class: `item-card${fr.hidden ? ' is-hidden-item' : ''}` }, [
           makeEl('div', { class: 'friend-head' }, [
             makeEl('img', { src: fr.imgurl || '', alt: fr.title, loading: 'lazy' }),
             makeEl('div', {}, [
-              makeEl('h3', { text: fr.title }),
+              makeEl('div', { style: 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;' }, [
+                makeEl('h3', { text: fr.title }),
+                fr.hidden ? makeEl('span', { class: 'badge warn', text: '已隐藏' }) : null,
+              ]),
               makeEl('div', { style: 'font-size:11.5px;color:var(--muted);font-family:var(--mono);word-break:break-all;', text: fr.siteurl }),
             ]),
           ]),
@@ -937,6 +1016,10 @@
             makeEl('div', { class: 'tag-row' }, (fr.tags || []).map((t) => makeEl('span', { class: 'tag', text: t }))),
             makeEl('div', { style: 'display:flex;gap:6px;' }, [
               makeEl('button', { class: 'btn btn-ghost btn-xs', type: 'button', text: '编辑', onclick: () => openFriendModal(list, idx) }),
+              makeEl('button', {
+                class: 'btn btn-ghost btn-xs', type: 'button', text: fr.hidden ? '显示' : '隐藏',
+                onclick: () => toggleDataHidden('src/data/friends.ts', 'friendsData', (x) => x.id === fr.id, !fr.hidden, fr.title, loadFriends),
+              }),
               makeEl('button', {
                 class: 'btn btn-danger btn-xs', type: 'button', text: '删',
                 onclick: async () => {
@@ -1006,9 +1089,12 @@
     const f = await readRepoFile('src/data/skills.ts', true);
     const list = extractAssignedLiteral(f.content, 'skillsData').value;
     list.forEach((s, idx) => {
-      grid.appendChild(makeEl('article', { class: 'item-card' }, [
-        makeEl('div', { style: 'display:flex;justify-content:space-between;align-items:center;' }, [
-          makeEl('h3', { text: s.name }),
+      grid.appendChild(makeEl('article', { class: `item-card${s.hidden ? ' is-hidden-item' : ''}` }, [
+        makeEl('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;' }, [
+          makeEl('div', { style: 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;' }, [
+            makeEl('h3', { text: s.name }),
+            s.hidden ? makeEl('span', { class: 'badge warn', text: '已隐藏' }) : null,
+          ]),
           makeEl('span', { class: 'hue-swatch', style: `background:${s.color || '#9e78ea'}` }),
         ]),
         makeEl('p', { text: s.description }),
@@ -1016,6 +1102,10 @@
           makeEl('span', { class: 'badge blue', text: `${s.level} · ${(s.experience && s.experience.years) || 0}年` }),
           makeEl('div', { style: 'display:flex;gap:6px;' }, [
             makeEl('button', { class: 'btn btn-ghost btn-xs', type: 'button', text: '编辑', onclick: () => openSkillModal(list, idx) }),
+            makeEl('button', {
+              class: 'btn btn-ghost btn-xs', type: 'button', text: s.hidden ? '显示' : '隐藏',
+              onclick: () => toggleDataHidden('src/data/skills.ts', 'skillsData', (x) => x.id === s.id, !s.hidden, s.name, loadSkills),
+            }),
             makeEl('button', {
               class: 'btn btn-danger btn-xs', type: 'button', text: '删',
               onclick: async () => {
@@ -1078,14 +1168,21 @@
     const f = await readRepoFile('src/data/timeline.ts', true);
     const list = extractAssignedLiteral(f.content, 'timelineData').value;
     list.forEach((t, idx) => {
-      wrap.appendChild(makeEl('div', { class: 'tl-item' }, [
+      wrap.appendChild(makeEl('div', { class: `tl-item${t.hidden ? ' is-hidden-item' : ''}` }, [
         makeEl('div', {}, [
-          makeEl('div', { class: 'tl-date', text: `${t.startDate}${t.endDate ? ` — ${t.endDate}` : ''}` }),
+          makeEl('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;' }, [
+            makeEl('span', { class: 'tl-date', text: `${t.startDate}${t.endDate ? ` — ${t.endDate}` : ''}` }),
+            t.hidden ? makeEl('span', { class: 'badge warn', text: '已隐藏' }) : null,
+          ]),
           makeEl('h3', { style: 'margin:4px 0;', text: t.title }),
           makeEl('p', { style: 'margin:0;font-size:13.5px;color:var(--text-2);', text: t.description }),
         ]),
         makeEl('div', { style: 'display:flex;gap:6px;flex-shrink:0;' }, [
           makeEl('button', { class: 'btn btn-ghost btn-xs', type: 'button', text: '编辑', onclick: () => openTimelineModal(list, idx) }),
+          makeEl('button', {
+            class: 'btn btn-ghost btn-xs', type: 'button', text: t.hidden ? '显示' : '隐藏',
+            onclick: () => toggleDataHidden('src/data/timeline.ts', 'timelineData', (x) => x.id === t.id, !t.hidden, t.title, loadTimeline),
+          }),
           makeEl('button', {
             class: 'btn btn-danger btn-xs', type: 'button', text: '删',
             onclick: async () => {
@@ -1409,6 +1506,13 @@
     $('new-post-btn').addEventListener('click', openNewPostModal);
     $('post-back-btn').addEventListener('click', () => { $('posts-list-view').classList.remove('hidden'); $('posts-editor-view').classList.add('hidden'); loadPosts(); });
     $('post-save-btn').addEventListener('click', savePost);
+    $('post-hide-btn').addEventListener('click', async () => {
+      if (!activePost || activePost.isNew) return;
+      $('pf-draft').checked = !$('pf-draft').checked;
+      syncPostHideBtn();
+      await savePost();
+    });
+    $('pf-draft').addEventListener('change', syncPostHideBtn);
     $('post-delete-btn').addEventListener('click', removePost);
     $('post-body-editor').addEventListener('input', (e) => renderPreview($('post-live-preview'), e.target.value));
     document.querySelectorAll('[data-md]').forEach((b) => b.addEventListener('click', () => insertMdSnippet(b.dataset.md)));

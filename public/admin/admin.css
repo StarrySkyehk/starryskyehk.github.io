@@ -233,7 +233,7 @@ button, input, textarea, select { font-family: inherit; color: inherit; }
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.field-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px; }
+.field-row { display: grid; grid-template-columns: 2.1fr 0.9fr; gap: 10px; }
 .field-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .field-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
@@ -573,6 +573,10 @@ html[data-theme="dark"] .icon-sun { display: block; }
 .post-card h3 { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.35; }
 .post-card p { margin: 0; font-size: 12.5px; color: var(--muted); flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .post-card-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: var(--muted); font-family: var(--mono); }
+.post-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
+.post-card-main { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.is-hidden-item { opacity: 0.72; border-style: dashed !important; }
+.is-hidden-item:hover { opacity: 0.96; }
 
 .meta-form-card {
   border: 1px solid var(--border);

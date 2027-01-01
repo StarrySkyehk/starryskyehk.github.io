@@ -10,6 +10,8 @@ import { timelineData } from "../data/timeline";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 
+const visibleTimeline = timelineData.filter((item) => !item.hidden);
+
 if (!siteConfig.featurePages.timeline) {
 	return Astro.redirect("/404/");
 }
@@ -51,13 +53,13 @@ const filterTabs = [
 		value: "all",
 		label: i18n(I18nKey.friendsFilterAll),
 		icon: "material-symbols:apps",
-		count: timelineData.length,
+		count: visibleTimeline.length,
 	},
 	...types.map((type) => ({
 		value: type,
 		label: getTypeText(type),
 		icon: getTypeIcon(type),
-		count: timelineData.filter((item) => item.type === type).length,
+		count: visibleTimeline.filter((item) => item.type === type).length,
 	})),
 ];
 
@@ -88,7 +90,7 @@ const subtitle = i18n(I18nKey.timelineSubtitle);
 			</div>
 
 			<div id="timeline-list" class="timeline-list">
-				{timelineData.map((item) => <TimelineCard item={item} />)}
+				{visibleTimeline.map((item) => <TimelineCard item={item} />)}
 			</div>
 
 			<div id="no-results" class="hidden text-center py-16">

@@ -10,11 +10,13 @@ import { skillsData } from "../data/skills";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 
+const visibleSkills = skillsData.filter((skill) => !skill.hidden);
+
 if (!siteConfig.featurePages.skills) {
 	return Astro.redirect("/404/");
 }
 
-const categories = [...new Set(skillsData.map((skill) => skill.category))];
+const categories = [...new Set(visibleSkills.map((skill) => skill.category))];
 
 const getCategoryText = (category: string) => {
 	switch (category) {
@@ -55,13 +57,13 @@ const filterTabs = [
 		value: "all",
 		label: i18n(I18nKey.friendsFilterAll),
 		icon: "material-symbols:apps",
-		count: skillsData.length,
+		count: visibleSkills.length,
 	},
 	...categories.map((category) => ({
 		value: category,
 		label: getCategoryText(category),
 		icon: getCategoryIcon(category),
-		count: skillsData.filter((s) => s.category === category).length,
+		count: visibleSkills.filter((s) => s.category === category).length,
 	})),
 ];
 
@@ -92,7 +94,7 @@ const subtitle = i18n(I18nKey.skillsSubtitle);
 			</div>
 
 			<div id="skills-grid" class="grid gap-6 items-start">
-				{skillsData.map((skill) => <SkillCard skill={skill} />)}
+				{visibleSkills.map((skill) => <SkillCard skill={skill} />)}
 			</div>
 
 			<div id="no-results" class="hidden text-center py-16">

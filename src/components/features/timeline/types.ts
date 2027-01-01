@@ -20,6 +20,7 @@ export interface TimelineItem {
 	icon?: string;
 	color?: string;
 	featured?: boolean;
+	hidden?: boolean;
 }
 
 export interface TimelineCardProps {

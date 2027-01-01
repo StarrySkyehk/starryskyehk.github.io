@@ -96,24 +96,28 @@ export const timelineData: TimelineItem[] = [
 	},
 ];
 
+const visibleTimeline = () => timelineData.filter((item) => !item.hidden);
+
 export const getTimelineStats = () => {
-	const total = timelineData.length;
+	const list = visibleTimeline();
+	const total = list.length;
 	const byType = {
-		education: timelineData.filter((item) => item.type === "education").length,
-		work: timelineData.filter((item) => item.type === "work").length,
-		project: timelineData.filter((item) => item.type === "project").length,
-		achievement: timelineData.filter((item) => item.type === "achievement").length,
+		education: list.filter((item) => item.type === "education").length,
+		work: list.filter((item) => item.type === "work").length,
+		project: list.filter((item) => item.type === "project").length,
+		achievement: list.filter((item) => item.type === "achievement").length,
 	};
 	return { total, byType };
 };
 
 export const getTimelineByType = (type?: string) => {
+	const list = visibleTimeline();
 	if (!type || type === "all") {
-		return timelineData.sort(
+		return list.sort(
 			(a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
 		);
 	}
-	return timelineData
+	return list
 		.filter((item) => item.type === type)
 		.sort(
 			(a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
@@ -121,17 +125,17 @@ export const getTimelineByType = (type?: string) => {
 };
 
 export const getFeaturedTimeline = () =>
-	timelineData
+	visibleTimeline()
 		.filter((item) => item.featured)
 		.sort(
 			(a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
 		);
 
 export const getCurrentItems = () =>
-	timelineData.filter((item) => !item.endDate);
+	visibleTimeline().filter((item) => !item.endDate);
 
 export const getTotalWorkExperience = () => {
-	const workItems = timelineData.filter((item) => item.type === "work");
+	const workItems = visibleTimeline().filter((item) => item.type === "work");
 	let totalMonths = 0;
 	workItems.forEach((item) => {
 		const startDate = new Date(item.startDate);

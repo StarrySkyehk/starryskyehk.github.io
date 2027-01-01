@@ -16,6 +16,7 @@ export interface Project {
 	featured?: boolean;
 	tags?: string[];
 	showImage?: boolean;
+	hidden?: boolean;
 }
 
 export const projectsData: Project[] = [
@@ -217,25 +218,29 @@ export const projectsData: Project[] = [
 	},
 ];
 
+const visibleProjects = () => projectsData.filter((p) => !p.hidden);
+
 export const getProjectStats = () => {
-	const total = projectsData.length;
-	const completed = projectsData.filter((p) => p.status === "completed").length;
-	const inProgress = projectsData.filter((p) => p.status === "in-progress").length;
-	const planned = projectsData.filter((p) => p.status === "planned").length;
+	const list = visibleProjects();
+	const total = list.length;
+	const completed = list.filter((p) => p.status === "completed").length;
+	const inProgress = list.filter((p) => p.status === "in-progress").length;
+	const planned = list.filter((p) => p.status === "planned").length;
 	return { total, completed, inProgress, planned };
 };
 
 export const getProjectsByCategory = (category?: string) => {
-	if (!category || category === "all") return projectsData;
-	return projectsData.filter((p) => p.category === category);
+	const list = visibleProjects();
+	if (!category || category === "all") return list;
+	return list.filter((p) => p.category === category);
 };
 
 export const getFeaturedProjects = () =>
-	projectsData.filter((p) => p.featured);
+	visibleProjects().filter((p) => p.featured);
 
 export const getAllTechStack = () => {
 	const techSet = new Set<string>();
-	projectsData.forEach((project) => {
+	visibleProjects().forEach((project) => {
 		project.techStack.forEach((tech) => techSet.add(tech));
 	});
 	return Array.from(techSet).sort();

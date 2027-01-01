@@ -14,6 +14,7 @@ export interface Skill {
 	projects?: string[];
 	certifications?: string[];
 	color?: string;
+	hidden?: boolean;
 }
 
 export const skillsData: Skill[] = [
@@ -106,34 +107,38 @@ export const skillsData: Skill[] = [
 	},
 ];
 
+const visibleSkills = () => skillsData.filter((s) => !s.hidden);
+
 export const getSkillStats = () => {
-	const total = skillsData.length;
+	const list = visibleSkills();
+	const total = list.length;
 	const byLevel = {
-		beginner: skillsData.filter((s) => s.level === "beginner").length,
-		intermediate: skillsData.filter((s) => s.level === "intermediate").length,
-		advanced: skillsData.filter((s) => s.level === "advanced").length,
-		expert: skillsData.filter((s) => s.level === "expert").length,
+		beginner: list.filter((s) => s.level === "beginner").length,
+		intermediate: list.filter((s) => s.level === "intermediate").length,
+		advanced: list.filter((s) => s.level === "advanced").length,
+		expert: list.filter((s) => s.level === "expert").length,
 	};
 	const byCategory = {
-		frontend: skillsData.filter((s) => s.category === "frontend").length,
-		backend: skillsData.filter((s) => s.category === "backend").length,
-		database: skillsData.filter((s) => s.category === "database").length,
-		tools: skillsData.filter((s) => s.category === "tools").length,
-		other: skillsData.filter((s) => s.category === "other").length,
+		frontend: list.filter((s) => s.category === "frontend").length,
+		backend: list.filter((s) => s.category === "backend").length,
+		database: list.filter((s) => s.category === "database").length,
+		tools: list.filter((s) => s.category === "tools").length,
+		other: list.filter((s) => s.category === "other").length,
 	};
 	return { total, byLevel, byCategory };
 };
 
 export const getSkillsByCategory = (category?: string) => {
-	if (!category || category === "all") return skillsData;
-	return skillsData.filter((s) => s.category === category);
+	const list = visibleSkills();
+	if (!category || category === "all") return list;
+	return list.filter((s) => s.category === category);
 };
 
 export const getAdvancedSkills = () =>
-	skillsData.filter((s) => s.level === "advanced" || s.level === "expert");
+	visibleSkills().filter((s) => s.level === "advanced" || s.level === "expert");
 
 export const getTotalExperience = () => {
-	const totalMonths = skillsData.reduce(
+	const totalMonths = visibleSkills().reduce(
 		(total, skill) => total + skill.experience.years * 12 + skill.experience.months,
 		0,
 	);

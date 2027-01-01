@@ -11,12 +11,14 @@ import { projectsData } from "../data/projects";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 
+const visibleProjects = projectsData.filter((project) => !project.hidden);
+
 if (!siteConfig.featurePages.projects) {
 	return Astro.redirect("/404/");
 }
 
 const categories = [
-	...new Set(projectsData.map((project) => project.category)),
+	...new Set(visibleProjects.map((project) => project.category)),
 ];
 
 const getCategoryText = (category: string) => {
@@ -56,13 +58,13 @@ const filterTabs = [
 		value: "all",
 		label: i18n(I18nKey.friendsFilterAll),
 		icon: "material-symbols:apps",
-		count: projectsData.length,
+		count: visibleProjects.length,
 	},
 	...categories.map((category) => ({
 		value: category,
 		label: getCategoryText(category),
 		icon: getCategoryIcon(category),
-		count: projectsData.filter((p) => p.category === category).length,
+		count: visibleProjects.filter((p) => p.category === category).length,
 	})),
 ];
 
@@ -97,7 +99,7 @@ const subtitle = i18n(I18nKey.projectsSubtitle);
 				class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start"
 			>
 				{
-					projectsData.map((project) => (
+					visibleProjects.map((project) => (
 						<ProjectCard project={project} maxTechStack={4} />
 					))
 				}

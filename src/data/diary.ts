@@ -9,6 +9,7 @@ export interface DiaryItem {
 	location?: string;
 	mood?: string;
 	tags?: string[];
+	hidden?: boolean;
 }
 
 // 示例日记数据
@@ -22,11 +23,11 @@ const diaryData: DiaryItem[] = [
 	},
 ];
 
-// 获取日记列表（按时间倒序）
+// 获取日记列表（按时间倒序，自动过滤已隐藏条目）
 export const getDiaryList = (limit?: number) => {
-	const sortedData = [...diaryData].sort(
-		(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-	);
+	const sortedData = diaryData
+		.filter((item) => !item.hidden)
+		.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
 	if (limit && limit > 0) {
 		return sortedData.slice(0, limit);
@@ -35,10 +36,11 @@ export const getDiaryList = (limit?: number) => {
 	return sortedData;
 };
 
-// 获取所有标签
+// 获取所有标签（仅统计可见条目）
 export const getAllTags = () => {
 	const tags = new Set<string>();
 	for (const item of diaryData) {
+		if (item.hidden) continue;
 		if (item.tags) {
 			for (const tag of item.tags) {
 				tags.add(tag);
