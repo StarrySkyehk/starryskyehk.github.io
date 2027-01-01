@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="StarrySkyehk 站点状态与连通性自检页" />
+  <title>站点状态与自检 · StarrySkyehk</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f4fb;
+      --glass: rgba(255, 255, 255, 0.72);
+      --tile: rgba(255, 255, 255, 0.56);
+      --border: rgba(130, 118, 175, 0.18);
+      --text: #221f35;
+      --muted: #6c6782;
+      --accent: linear-gradient(135deg, #e771a5 0%, #9b82f3 52%, #5ca9f0 100%);
+      --ok: #169c5b;
+      --ok-bg: rgba(22, 156, 91, 0.12);
+      --warn: #c77b0d;
+      --warn-bg: rgba(199, 123, 13, 0.12);
+      --err: #d63d55;
+      --err-bg: rgba(214, 61, 85, 0.12);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121324;
+        --glass: rgba(26, 28, 50, 0.78);
+        --tile: rgba(255, 255, 255, 0.06);
+        --border: rgba(255, 255, 255, 0.12);
+        --text: #f1f2f9;
+        --muted: #989cb8;
+        --ok: #4ade80;
+        --ok-bg: rgba(74, 222, 128, 0.14);
+        --warn: #fbbf24;
+        --warn-bg: rgba(251, 191, 36, 0.14);
+        --err: #fb7185;
+        --err-bg: rgba(251, 113, 133, 0.14);
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 198, 224, 0.55), transparent 46%),
+        radial-gradient(circle at 86% 14%, rgba(182, 226, 255, 0.55), transparent 46%),
+        radial-gradient(circle at 68% 82%, rgba(214, 199, 255, 0.48), transparent 50%),
+        var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      line-height: 1.6;
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background:
+          radial-gradient(circle at 12% 18%, rgba(188, 92, 150, 0.22), transparent 46%),
+          radial-gradient(circle at 86% 14%, rgba(56, 128, 196, 0.24), transparent 46%),
+          radial-gradient(circle at 68% 82%, rgba(96, 96, 198, 0.24), transparent 50%),
+          var(--bg);
+      }
+    }
+    .wrap { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 32px -12px rgba(60, 50, 110, 0.16);
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      font: 700 12px/1 var(--mono);
+      background: var(--ok-bg); color: var(--ok);
+    }
+    .badge.checking, .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.error { background: var(--err-bg); color: var(--err); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    h1 { margin: 12px 0 6px; font-size: clamp(22px, 4vw, 28px); }
+    h2 { margin: 0; font-size: 16px; }
+    p.sub { margin: 0; font-size: 14px; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .tile { background: var(--tile); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+    .label { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 700; }
+    .val.ok { color: var(--ok); }
+    .val.warn { color: var(--warn); }
+    .val.err { color: var(--err); }
+    .btn {
+      border: 0; border-radius: 999px; padding: 9px 18px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      color: #fff; background: var(--accent); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-ghost { background: var(--tile); color: var(--text); border: 1px solid var(--border); }
+    .list { list-style: none; margin: 12px 0 0; padding: 0; }
+    .item { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .k { color: var(--muted); flex-shrink: 0; }
+    .v { font-family: var(--mono); text-align: right; word-break: break-all; }
+    @media (max-width: 560px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .item { flex-direction: column; gap: 2px; }
+      .v { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <div class="row">
+        <span id="badge" class="badge"><span class="dot"></span><span id="badge-text">ONLINE · DEPLOYED</span></span>
+        <a class="btn btn-ghost" href="/">← 返回 Mizuki 首页</a>
+      </div>
+      <h1>站点状态与连通性自检</h1>
+      <p class="sub">自包含测试工具页，用于确认 GitHub Pages 部署、HTTPS 与同源访问延迟。</p>
+      <div class="grid-2">
+        <div class="tile">
+          <div class="label"><span>本地时间</span><span class="mono" id="local-tz">LOCAL</span></div>
+          <div class="val" id="local-time">--:--:--</div>
+          <div class="mono" style="font-size:12px;color:var(--muted)" id="local-date">----/--/--</div>
+        </div>
+        <div class="tile">
+          <div class="label"><span>世界协调时</span><span class="mono">UTC</span></div>
+          <div class="val" id="utc-time">--:--:--</div>
+          <div class="mono" style="font-size:12px;color:var(--muted)" id="utc-date">----/--/--</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2>连通性自检 <span class="mono" style="font-size:11px;color:var(--muted);margin-left:6px">PING / HTTP</span></h2>
+        <button id="check-btn" class="btn" type="button">重新自检</button>
+      </div>
+      <div class="grid-3">
+        <div class="tile"><div class="label"><span>检测结果</span><span>STATUS</span></div><div class="val" id="check-status">等待检测</div></div>
+        <div class="tile"><div class="label"><span>HTTP 状态码</span><span>CODE</span></div><div class="val" id="check-code">--</div></div>
+        <div class="tile"><div class="label"><span>响应延迟</span><span>LATENCY</span></div><div class="val" id="check-latency">-- ms</div></div>
+      </div>
+      <p id="check-note" class="mono" style="margin:12px 0 0;font-size:12px;color:var(--muted)">正在初始化同源请求检测…</p>
+    </section>
+
+    <section class="card">
+      <h2>访问环境信息 <span class="mono" style="font-size:11px;color:var(--muted);margin-left:6px">CLIENT ENV</span></h2>
+      <ul class="list">
+        <li class="item"><span class="k">当前地址 URL</span><span class="v" id="env-url">--</span></li>
+        <li class="item"><span class="k">传输协议 Protocol</span><span class="v" id="env-proto">--</span></li>
+        <li class="item"><span class="k">网络状态 Network</span><span class="v" id="env-online">--</span></li>
+        <li class="item"><span class="k">屏幕分辨率 Screen</span><span class="v" id="env-screen">--</span></li>
+        <li class="item"><span class="k">视口尺寸 Viewport</span><span class="v" id="env-viewport">--</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const pad = (n) => String(n).padStart(2, '0');
+      const $ = (id) => document.getElementById(id);
+      const offset = (m) => `${m <= 0 ? '+' : '-'}${pad(Math.floor(Math.abs(m) / 60))}:${pad(Math.abs(m) % 60)}`;
+      function clock() {
+        const d = new Date();
+        $('local-time').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        $('local-date').textContent = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+        $('local-tz').textContent = `UTC${offset(d.getTimezoneOffset())}`;
+        $('utc-time').textContent = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+        $('utc-date').textContent = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+      }
+      function env() {
+        $('env-url').textContent = location.href;
+        $('env-proto').textContent = location.protocol === 'https:' ? 'HTTPS (安全)' : location.protocol;
+        $('env-online').textContent = navigator.onLine ? '在线 Online' : '离线 Offline';
+        $('env-screen').textContent = `${screen.width} × ${screen.height}`;
+        $('env-viewport').textContent = `${innerWidth} × ${innerHeight}`;
+      }
+      let busy = false;
+      async function ping() {
+        if (busy) return;
+        busy = true;
+        $('check-btn').disabled = true;
+        $('check-btn').textContent = '检测中…';
+        $('badge').className = 'badge checking';
+        $('badge-text').textContent = 'CHECKING · 检测中';
+        const u = new URL(location.pathname || '/status.html', location.origin);
+        u.searchParams.set('_ping', String(Date.now()));
+        const t0 = performance.now();
+        try {
+          let m = 'HEAD';
+          let r = await fetch(u.toString(), { method: m, cache: 'no-store' });
+          if (r.status === 405 || r.status === 501) {
+            m = 'GET';
+            r = await fetch(u.toString(), { method: m, cache: 'no-store' });
+          }
+          const ms = Math.max(1, Math.round(performance.now() - t0));
+          const d = new Date();
+          $('check-code').textContent = `${r.status}`;
+          $('check-latency').textContent = `${ms} ms`;
+          if (r.ok) {
+            $('check-status').className = 'val ok';
+            $('check-status').textContent = '连通正常';
+            $('check-code').className = 'val ok';
+            $('check-latency').className = ms < 600 ? 'val ok' : 'val warn';
+            $('badge').className = 'badge';
+            $('badge-text').textContent = 'ONLINE · DEPLOYED';
+            $('check-note').textContent = `最近检测 ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} · ${m} 同源请求成功`;
+          } else {
+            $('check-status').className = 'val warn';
+            $('check-status').textContent = '响应异常';
+            $('badge').className = 'badge error';
+            $('badge-text').textContent = `HTTP ${r.status}`;
+          }
+        } catch (e) {
+          $('check-status').className = 'val err';
+          $('check-status').textContent = '连接失败';
+          $('check-code').textContent = 'ERR';
+          $('badge').className = 'badge error';
+          $('badge-text').textContent = 'CHECK FAILED';
+          $('check-note').textContent = e && e.message ? e.message : '网络异常';
+        } finally {
+          busy = false;
+          $('check-btn').disabled = false;
+          $('check-btn').textContent = '重新自检';
+        }
+      }
+      clock(); setInterval(clock, 1000);
+      env(); addEventListener('online', env); addEventListener('offline', env); addEventListener('resize', env);
+      $('check-btn').addEventListener('click', ping);
+      ping();
+    })();
+  </script>
+</body>
+</html>
