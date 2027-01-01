@@ -32,7 +32,8 @@ export const friendsData: FriendItem[] = [
 		"siteurl": "https://docs.mizuki.mysqil.com",
 		"tags": [
 			"Docs"
-		]
+		],
+		"hidden": true
 	},
 	{
 		"id": 3,
