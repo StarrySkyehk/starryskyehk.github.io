@@ -366,7 +366,14 @@
   async function gh(endpoint, opts = {}, overrideToken = null, overrideRepo = null) {
     const token = overrideToken || session.token;
     const repo = overrideRepo || `${session.owner}/${session.repo}`;
-    const res = await fetch(`https://api.github.com/repos/${repo}${endpoint}`, {
+    const method = (opts.method || 'GET').toUpperCase();
+    let finalEndpoint = endpoint;
+    if (method === 'GET') {
+      const sep = endpoint.includes('?') ? '&' : '?';
+      finalEndpoint = `${endpoint}${sep}_t=${Date.now()}`;
+    }
+    const res = await fetch(`https://api.github.com/repos/${repo}${finalEndpoint}`, {
+      cache: 'no-store',
       ...opts,
       headers: {
         Accept: 'application/vnd.github+json',
@@ -382,10 +389,18 @@
     return data;
   }
 
+  // 防并发串行锁：避免连续快速点击同一文件时发生 SHA 冲突
+  let writeQueue = Promise.resolve();
+  function runQueued(task) {
+    const p = writeQueue.then(task, task);
+    writeQueue = p.catch(() => {});
+    return p;
+  }
+
   async function readRepoFile(path, force = false) {
     if (!force && files[path]) return files[path];
     const data = await gh(`/contents/${encPath(path)}?ref=${encodeURIComponent(session.branch)}`);
-    files[path] = { sha: data.sha, content: b64ToUtf8(data.content || '') };
+    files[path] = { sha: data.sha, content: b64ToUtf8(data.content || ''), updatedAt: Date.now() };
     return files[path];
   }
 
@@ -394,7 +409,7 @@
     const body = { message, content: isBinaryB64 ? content : utf8ToB64(content), branch: session.branch };
     if (sha) body.sha = sha;
     const res = await gh(`/contents/${encPath(path)}`, { method: 'PUT', body: JSON.stringify(body) });
-    if (!isBinaryB64) files[path] = { sha: res.content.sha, content };
+    if (!isBinaryB64) files[path] = { sha: res.content.sha, content, updatedAt: Date.now() };
     return res;
   }
 
@@ -574,33 +589,66 @@
   }
 
   async function togglePostHidden(path, nextDraft) {
-    try {
-      const f = await readRepoFile(path, true);
-      const { fm, extraFm, body } = parsePostFile(f.content);
-      fm.draft = nextDraft;
-      const updated = buildPostFile(fm, extraFm, body);
-      await writeRepoFile(path, updated, `${nextDraft ? 'Hide' : 'Show'} post ${path.split('/').pop()}`);
-      toast(nextDraft ? '文章已隐藏（转为草稿，前台不可见）' : '文章已恢复显示！', 'ok');
-      await loadPosts();
-    } catch (e) {
-      toast(`操作失败：${e.message}`, 'err');
-    }
+    return runQueued(async () => {
+      try {
+        let f = await readRepoFile(path, false);
+        const { fm, extraFm, body } = parsePostFile(f.content);
+        fm.draft = nextDraft;
+        const updated = buildPostFile(fm, extraFm, body);
+        try {
+          await writeRepoFile(path, updated, `${nextDraft ? 'Hide' : 'Show'} post ${path.split('/').pop()}`);
+        } catch (err) {
+          if (!/does not match|409/i.test(err.message)) throw err;
+          f = await readRepoFile(path, true);
+          const fresh = parsePostFile(f.content);
+          fresh.fm.draft = nextDraft;
+          await writeRepoFile(path, buildPostFile(fresh.fm, fresh.extraFm, fresh.body), `${nextDraft ? 'Hide' : 'Show'} post ${path.split('/').pop()}`);
+        }
+        toast(nextDraft ? '文章已隐藏（转为草稿，前台不可见）' : '文章已恢复显示！', 'ok');
+        const idx = postsMeta.findIndex((p) => p.path === path);
+        if (idx >= 0) {
+          postsMeta[idx].draft = nextDraft;
+          postsMeta[idx].sha = files[path].sha;
+        }
+        renderPostCards($('post-search').value);
+      } catch (e) {
+        toast(`操作失败：${e.message}`, 'err');
+      }
+    });
   }
 
   async function toggleDataHidden(filePath, varName, matcher, nextHidden, label, reloadFn) {
-    try {
-      const f = await readRepoFile(filePath, true);
-      const list = extractAssignedLiteral(f.content, varName).value;
-      const target = list.find(matcher);
-      if (!target) return;
-      if (nextHidden) target.hidden = true;
-      else delete target.hidden;
-      await writeRepoFile(filePath, replaceAssignedLiteral(f.content, varName, list), `${nextHidden ? 'Hide' : 'Show'} ${label}`);
-      toast(nextHidden ? `已隐藏「${label}」，前台不再显示` : `已恢复显示「${label}」`, 'ok');
-      await reloadFn();
-    } catch (e) {
-      toast(`操作失败：${e.message}`, 'err');
-    }
+    return runQueued(async () => {
+      try {
+        const applyChange = (content) => {
+          const list = extractAssignedLiteral(content, varName).value;
+          const target = list.find(matcher);
+          if (!target) return null;
+          if (nextHidden) target.hidden = true;
+          else delete target.hidden;
+          return replaceAssignedLiteral(content, varName, list);
+        };
+
+        let f = await readRepoFile(filePath, false);
+        let updated = applyChange(f.content);
+        if (!updated) return;
+
+        try {
+          await writeRepoFile(filePath, updated, `${nextHidden ? 'Hide' : 'Show'} ${label}`);
+        } catch (err) {
+          if (!/does not match|409/i.test(err.message)) throw err;
+          f = await readRepoFile(filePath, true);
+          updated = applyChange(f.content);
+          if (!updated) return;
+          await writeRepoFile(filePath, updated, `${nextHidden ? 'Hide' : 'Show'} ${label}`);
+        }
+
+        toast(nextHidden ? `已隐藏「${label}」，前台不再显示` : `已恢复显示「${label}」`, 'ok');
+        await reloadFn(true);
+      } catch (e) {
+        toast(`操作失败：${e.message}`, 'err');
+      }
+    });
   }
 
   function renderPostCards(filter = '') {
@@ -793,11 +841,11 @@
 
   // ======================== 3. 日记动态 ========================
 
-  async function loadDiary() {
+  async function loadDiary(useMemory = false) {
     const feed = $('diary-feed');
     feed.textContent = '';
     try {
-      const f = await readRepoFile('src/data/diary.ts', true);
+      const f = await readRepoFile('src/data/diary.ts', !useMemory);
       const list = extractAssignedLiteral(f.content, 'diaryData').value.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
       if (!list.length) {
         feed.appendChild(makeEl('div', { class: 'empty-state', text: '还没有日记，在上面写第一条吧~' }));
@@ -830,7 +878,7 @@
                   const updated = replaceAssignedLiteral(files['src/data/diary.ts'].content, 'diaryData', next);
                   await writeRepoFile('src/data/diary.ts', updated, `Delete diary #${d.id}`);
                   toast('已删除动态', 'ok');
-                  loadDiary();
+                  loadDiary(true);
                 },
               }),
             ]),
@@ -870,7 +918,7 @@
       await writeRepoFile('src/data/diary.ts', replaceAssignedLiteral(f.content, 'diaryData', list), `Add diary #${nextId}`);
       $('diary-form').reset();
       toast('动态已发布！约 1 分钟后显示在 /diary/', 'ok');
-      loadDiary();
+      loadDiary(true);
     } catch (err) {
       toast(`发布失败：${err.message}`, 'err');
     } finally {
@@ -881,11 +929,11 @@
 
   // ======================== 4. 项目作品 ========================
 
-  async function loadProjects() {
+  async function loadProjects(useMemory = false) {
     const grid = $('projects-grid');
     grid.textContent = '';
     try {
-      const f = await readRepoFile('src/data/projects.ts', true);
+      const f = await readRepoFile('src/data/projects.ts', !useMemory);
       const list = extractAssignedLiteral(f.content, 'projectsData').value;
       list.forEach((p, idx) => {
         const statusLabel = p.status === 'completed' ? '已完成' : p.status === 'in-progress' ? '进行中' : '计划中';
@@ -912,7 +960,7 @@
                   list.splice(idx, 1);
                   await writeRepoFile('src/data/projects.ts', replaceAssignedLiteral(files['src/data/projects.ts'].content, 'projectsData', list), `Delete project ${p.title}`);
                   toast('已删除项目', 'ok');
-                  loadProjects();
+                  loadProjects(true);
                 },
               }),
             ]),
@@ -966,7 +1014,7 @@
           await writeRepoFile('src/data/projects.ts', replaceAssignedLiteral(files['src/data/projects.ts'].content, 'projectsData', list), `${isNew ? 'Add' : 'Update'} project ${updated.title}`);
           toast('项目已保存！', 'ok');
           close();
-          loadProjects();
+          loadProjects(true);
         },
       }, [
         makeEl('div', { class: 'field' }, [makeEl('label', { text: '项目名称' }), title]),
@@ -993,11 +1041,11 @@
 
   // ======================== 5. 友情链接 ========================
 
-  async function loadFriends() {
+  async function loadFriends(useMemory = false) {
     const grid = $('friends-grid');
     grid.textContent = '';
     try {
-      const f = await readRepoFile('src/data/friends.ts', true);
+      const f = await readRepoFile('src/data/friends.ts', !useMemory);
       const list = extractAssignedLiteral(f.content, 'friendsData').value;
       list.forEach((fr, idx) => {
         grid.appendChild(makeEl('article', { class: `item-card${fr.hidden ? ' is-hidden-item' : ''}` }, [
@@ -1027,7 +1075,7 @@
                   list.splice(idx, 1);
                   await writeRepoFile('src/data/friends.ts', replaceAssignedLiteral(files['src/data/friends.ts'].content, 'friendsData', list), `Delete friend ${fr.title}`);
                   toast('已删除友链', 'ok');
-                  loadFriends();
+                  loadFriends(true);
                 },
               }),
             ]),
@@ -1057,7 +1105,7 @@
           await writeRepoFile('src/data/friends.ts', replaceAssignedLiteral(files['src/data/friends.ts'].content, 'friendsData', list), `${isNew ? 'Add' : 'Update'} friend ${obj.title}`);
           toast('友链已保存！', 'ok');
           close();
-          loadFriends();
+          loadFriends(true);
         },
       }, [
         makeEl('div', { class: 'field' }, [makeEl('label', { text: '站点名称' }), title]),
@@ -1083,10 +1131,10 @@
     if (activeCareerTab === 'skills') await loadSkills(); else await loadTimeline();
   }
 
-  async function loadSkills() {
+  async function loadSkills(useMemory = false) {
     const grid = $('skills-grid');
     grid.textContent = '';
-    const f = await readRepoFile('src/data/skills.ts', true);
+    const f = await readRepoFile('src/data/skills.ts', !useMemory);
     const list = extractAssignedLiteral(f.content, 'skillsData').value;
     list.forEach((s, idx) => {
       grid.appendChild(makeEl('article', { class: `item-card${s.hidden ? ' is-hidden-item' : ''}` }, [
@@ -1113,7 +1161,7 @@
                 list.splice(idx, 1);
                 await writeRepoFile('src/data/skills.ts', replaceAssignedLiteral(files['src/data/skills.ts'].content, 'skillsData', list), `Delete skill ${s.name}`);
                 toast('已删除技能', 'ok');
-                loadSkills();
+                loadSkills(true);
               },
             }),
           ]),
@@ -1140,7 +1188,7 @@
           await writeRepoFile('src/data/skills.ts', replaceAssignedLiteral(files['src/data/skills.ts'].content, 'skillsData', list), `${isNew ? 'Add' : 'Update'} skill ${obj.name}`);
           toast('技能已保存！', 'ok');
           close();
-          loadSkills();
+          loadSkills(true);
         },
       }, [
         makeEl('div', { class: 'field' }, [makeEl('label', { text: '技能名称' }), name]),
@@ -1162,10 +1210,10 @@
     });
   }
 
-  async function loadTimeline() {
+  async function loadTimeline(useMemory = false) {
     const wrap = $('timeline-list');
     wrap.textContent = '';
-    const f = await readRepoFile('src/data/timeline.ts', true);
+    const f = await readRepoFile('src/data/timeline.ts', !useMemory);
     const list = extractAssignedLiteral(f.content, 'timelineData').value;
     list.forEach((t, idx) => {
       wrap.appendChild(makeEl('div', { class: `tl-item${t.hidden ? ' is-hidden-item' : ''}` }, [
@@ -1190,7 +1238,7 @@
               list.splice(idx, 1);
               await writeRepoFile('src/data/timeline.ts', replaceAssignedLiteral(files['src/data/timeline.ts'].content, 'timelineData', list), `Delete timeline ${t.title}`);
               toast('已删除里程碑', 'ok');
-              loadTimeline();
+              loadTimeline(true);
             },
           }),
         ]),
@@ -1215,7 +1263,7 @@
           await writeRepoFile('src/data/timeline.ts', replaceAssignedLiteral(files['src/data/timeline.ts'].content, 'timelineData', list), `${isNew ? 'Add' : 'Update'} timeline ${obj.title}`);
           toast('里程碑已保存！', 'ok');
           close();
-          loadTimeline();
+          loadTimeline(true);
         },
       }, [
         makeEl('div', { class: 'field' }, [makeEl('label', { text: '标题' }), title]),
