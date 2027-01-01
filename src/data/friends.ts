@@ -44,7 +44,8 @@ export const friendsData: FriendItem[] = [
 		"tags": [
 			"Hosting",
 			"Cloud"
-		]
+		],
+		"hidden": true
 	},
 	{
 		"id": 4,
