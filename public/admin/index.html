@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#f7f4fb" />
+  <title>管理后台 · StarrySkyehk</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23f472b6'/%3E%3Cstop offset='.5' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2360a5fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='10' fill='url(%23g)'/%3E%3Cpath d='M16 7l2.1 6.4L24.5 16l-6.4 2.1L16 24.5l-2.1-6.4L7.5 16l6.4-2.6z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./admin.css" />
+  <script>
+    (() => {
+      try {
+        if (localStorage.getItem('starry_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          const m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', '#111222');
+        }
+      } catch {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- ======================== 首次绑定界面 ======================== -->
+  <section id="setup-view" class="auth-screen hidden">
+    <div class="auth-topbar">
+      <a href="/">← 返回站点首页</a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+
+    <div class="auth-card glass">
+      <div class="auth-head">
+        <div class="auth-avatar">
+          <img src="https://avatars.githubusercontent.com/u/156281620?v=4" alt="StarrySkyehk" />
+        </div>
+        <h1>首次绑定管理后台</h1>
+        <p>填入 GitHub Token 并设置登录密码，之后在本机只需输入密码即可登录。</p>
+      </div>
+
+      <details class="help-box">
+        <summary>如何获取最小权限的 GitHub Token？（3 步，约 30 秒）</summary>
+        <div class="help-body">
+          <ol>
+            <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub Fine-grained Token 页面</a>。</li>
+            <li><code>Repository access</code> 选 <strong>Only select repositories</strong> → 只勾选 <code>starryskyehk.github.io</code>。</li>
+            <li><code>Permissions → Repository permissions</code> 中把 <strong>Contents</strong> 设为 <code>Read and write</code>、<strong>Actions</strong> 设为 <code>Read-only</code>，生成后复制填入下方。</li>
+          </ol>
+        </div>
+      </details>
+
+      <p id="setup-error" class="error-msg hidden"></p>
+
+      <form id="setup-form" autocomplete="off">
+        <div class="field-row">
+          <div class="field">
+            <label for="setup-repo">仓库</label>
+            <input id="setup-repo" class="input" type="text" value="StarrySkyehk/starryskyehk.github.io" required />
+          </div>
+          <div class="field">
+            <label for="setup-branch">分支</label>
+            <input id="setup-branch" class="input" type="text" value="main" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="setup-token">GitHub Token <small>仅加密保存在本机浏览器</small></label>
+          <input id="setup-token" class="input" type="password" placeholder="github_pat_..." required />
+        </div>
+
+        <div class="field">
+          <label for="setup-password">设置后台登录密码 <small>至少 6 位</small></label>
+          <input id="setup-password" class="input" type="password" minlength="6" placeholder="以后登录 /admin/ 就输入这个密码" required />
+        </div>
+
+        <div class="field">
+          <label for="setup-password2">确认登录密码</label>
+          <input id="setup-password2" class="input" type="password" minlength="6" placeholder="再次输入密码" required />
+        </div>
+
+        <div class="auth-actions">
+          <button id="setup-submit" class="btn btn-primary btn-block" type="submit">验证 Token 并启用后台</button>
+        </div>
+      </form>
+
+      <p class="security-note">
+        🔒 安全机制：使用浏览器原生 WebCrypto（PBKDF2-SHA256 210,000 次 + AES-256-GCM）加密保存 Token，仓库源码中不包含任何密码或密钥。
+      </p>
+
+      <div class="auth-links">
+        <button id="setup-import-btn" class="link-btn" type="button">导入已有的加密备份 (.json)</button>
+        <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
+        <a href="https://starryskye.xn--0iv.gay/" target="_blank" rel="noopener noreferrer">查看线上站点</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== 密码登录界面 ======================== -->
+  <section id="login-view" class="auth-screen hidden">
+    <div class="auth-topbar">
+      <a href="/">← 返回站点首页</a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+
+    <div class="auth-card glass">
+      <div class="auth-head">
+        <div class="auth-avatar">
+          <img src="https://avatars.githubusercontent.com/u/156281620?v=4" alt="StarrySkyehk" />
+        </div>
+        <h1>StarrySkyehk 后台登录</h1>
+        <p>输入你设置的密码解锁管理面板</p>
+      </div>
+
+      <p id="login-error" class="error-msg hidden"></p>
+
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="login-password">登录密码</label>
+          <input id="login-password" class="input" type="password" placeholder="请输入后台密码" required autofocus />
+        </div>
+        <div class="auth-actions">
+          <button id="login-submit" class="btn btn-primary btn-block" type="submit">登录后台</button>
+        </div>
+      </form>
+
+      <div class="auth-links">
+        <button id="login-reset-btn" class="link-btn" type="button">忘记密码 / 重新绑定 Token</button>
+        <button id="login-import-btn" class="link-btn" type="button">导入备份</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== 后台主界面 ======================== -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar glass">
+      <div class="sidebar-brand">
+        <img src="https://avatars.githubusercontent.com/u/156281620?v=4" alt="StarrySkyehk" />
+        <div>
+          <strong>StarrySkyehk</strong>
+          <span>/admin · Mizuki</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="后台导航">
+        <button class="nav-item is-active" type="button" data-section="posts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+          <span>文章管理</span>
+        </button>
+        <button class="nav-item" type="button" data-section="pages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>页面与配置</span>
+        </button>
+        <button class="nav-item" type="button" data-section="media">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L5 21"/></svg>
+          <span>图片上传</span>
+        </button>
+        <button class="nav-item" type="button" data-section="deploys">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>发布状态</span>
+        </button>
+        <button class="nav-item" type="button" data-section="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>安全与设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="repo-indicator" class="repo-pill">StarrySkyehk/starryskyehk.github.io</div>
+        <button id="lock-btn" class="btn btn-ghost btn-sm btn-block" type="button">🔒 锁定后台</button>
+      </div>
+    </aside>
+
+    <main class="main-col">
+      <header class="topbar glass">
+        <h1 id="topbar-title" class="topbar-title">文章管理</h1>
+        <div class="topbar-actions">
+          <a class="btn btn-ghost btn-sm" href="/" target="_blank" rel="noopener noreferrer">查看线上站点 ↗</a>
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="切换明暗主题">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 模块 1：文章管理 -->
+      <section id="sec-posts" class="panel glass">
+        <div class="panel-head">
+          <div>
+            <h2>文章管理（src/content/posts）</h2>
+            <p>支持新建、编辑、删除 Markdown/MDX 文章，保存后自动提交到 GitHub 并触发构建上线。</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="refresh-posts-btn" class="btn btn-ghost btn-sm" type="button">刷新列表</button>
+            <button id="new-post-btn" class="btn btn-primary btn-sm" type="button">+ 新建文章</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="list-col">
+            <input id="post-search" class="input" type="search" placeholder="筛选文章标题或路径…" />
+            <div id="posts-list" class="item-list">
+              <div class="empty-state">正在加载文章列表…</div>
+            </div>
+          </div>
+
+          <div class="editor-col">
+            <div class="editor-meta">
+              <span id="post-editor-path" class="editor-path">请选择左侧文章或点击“新建文章”</span>
+              <div class="tabs">
+                <button class="tab-btn is-active" type="button" data-post-tab="edit">编辑</button>
+                <button class="tab-btn" type="button" data-post-tab="preview">预览</button>
+              </div>
+            </div>
+
+            <textarea id="post-editor" class="textarea code-editor" placeholder="在这里编写 Markdown 内容…" spellcheck="false" disabled></textarea>
+            <div id="post-preview" class="preview-pane hidden"></div>
+
+            <div class="editor-bar">
+              <input id="post-commit-msg" class="input" type="text" placeholder="提交说明（可选，留空自动生成）" disabled />
+              <button id="post-delete-btn" class="btn btn-danger btn-sm" type="button" disabled>删除</button>
+              <button id="post-save-btn" class="btn btn-primary btn-sm" type="button" disabled>保存并发布</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块 2：页面与配置 -->
+      <section id="sec-pages" class="panel glass hidden">
+        <div class="panel-head">
+          <div>
+            <h2>页面与配置快捷编辑</h2>
+            <p>点击任意卡片即可直接编辑对应配置文件或页面数据。</p>
+          </div>
+        </div>
+
+        <div id="quick-cards-grid" class="cards-grid"></div>
+
+        <div id="file-editor-wrap" class="editor-col hidden" style="margin-top:20px;padding-top:18px;border-top:1px solid var(--border);">
+          <div class="editor-meta">
+            <span id="file-editor-path" class="editor-path">--</span>
+            <button id="file-close-btn" class="btn btn-ghost btn-sm" type="button">收起编辑</button>
+          </div>
+          <textarea id="file-editor" class="textarea code-editor" spellcheck="false"></textarea>
+          <div class="editor-bar">
+            <input id="file-commit-msg" class="input" type="text" placeholder="提交说明（可选）" />
+            <button id="file-save-btn" class="btn btn-primary btn-sm" type="button">保存并发布</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 模块 3：图片上传 -->
+      <section id="sec-media" class="panel glass hidden">
+        <div class="panel-head">
+          <div>
+            <h2>图片上传（public/images/uploads）</h2>
+            <p>上传后直接生成 Markdown 引用链接，点击即可复制到文章中使用。</p>
+          </div>
+          <button id="refresh-media-btn" class="btn btn-ghost btn-sm" type="button">刷新图库</button>
+        </div>
+
+        <div id="media-dropzone" class="dropzone" role="button" tabindex="0">
+          <p style="margin:0;font-weight:700;">点击选择图片，或将图片拖拽到这里</p>
+          <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);">支持 PNG / JPG / WebP / GIF（单张建议 ≤ 5MB）</p>
+          <input id="media-file-input" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div id="media-grid" class="media-grid"></div>
+      </section>
+
+      <!-- 模块 4：发布状态 -->
+      <section id="sec-deploys" class="panel glass hidden">
+        <div class="panel-head">
+          <div>
+            <h2>GitHub Actions 构建与发布状态</h2>
+            <p>每次保存后约 1 分钟完成构建上线。</p>
+          </div>
+          <button id="refresh-deploys-btn" class="btn btn-ghost btn-sm" type="button">刷新状态</button>
+        </div>
+        <div id="deploys-list" class="run-list">
+          <div class="empty-state">点击刷新查看最近发布记录…</div>
+        </div>
+      </section>
+
+      <!-- 模块 5：安全与设置 -->
+      <section id="sec-settings" class="panel glass hidden">
+        <div class="panel-head">
+          <div>
+            <h2>安全与设置</h2>
+            <p>所有凭证均仅使用 AES-256-GCM 加密保存在当前浏览器本地。</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="sub-card">
+            <h3>导出 / 导入加密备份</h3>
+            <p>换新手机或电脑时，导入该备份文件并输入原密码即可直接登录，无需重新生成 Token。</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <button id="export-vault-btn" class="btn btn-primary btn-sm" type="button">导出加密备份 (.json)</button>
+              <button id="settings-import-btn" class="btn btn-ghost btn-sm" type="button">导入备份</button>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <h3>修改后台登录密码</h3>
+            <p>重新使用新密码加密当前本机保存的 GitHub Token。</p>
+            <form id="change-pw-form" autocomplete="off" style="display:flex;flex-direction:column;gap:8px;">
+              <input id="new-pw-1" class="input" type="password" minlength="6" placeholder="输入新密码（至少 6 位）" required />
+              <input id="new-pw-2" class="input" type="password" minlength="6" placeholder="再次输入新密码" required />
+              <button class="btn btn-ghost btn-sm" type="submit" style="align-self:flex-start;">更新登录密码</button>
+            </form>
+          </div>
+
+          <div class="sub-card">
+            <h3>连接测试</h3>
+            <p>验证当前 Token 对仓库的读取与 Actions 状态权限是否正常。</p>
+            <button id="test-conn-btn" class="btn btn-ghost btn-sm" type="button" style="align-self:flex-start;">测试 GitHub 连接</button>
+          </div>
+
+          <div class="sub-card">
+            <h3>解绑当前设备</h3>
+            <p>从当前浏览器彻底删除加密保存的 Token 配置（不会影响 GitHub 仓库与线上网站）。</p>
+            <button id="disconnect-btn" class="btn btn-danger btn-sm" type="button" style="align-self:flex-start;">清除本地绑定</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 新建文章弹窗 -->
+  <div id="new-post-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="new-post-modal-title">
+    <div class="modal-card glass">
+      <h3 id="new-post-modal-title">新建文章</h3>
+      <form id="new-post-form" autocomplete="off">
+        <div class="field">
+          <label for="np-title">文章标题</label>
+          <input id="np-title" class="input" type="text" placeholder="例如：我的第一篇随笔" required />
+        </div>
+        <div class="field">
+          <label for="np-slug">文件名（英文/数字/连字符）</label>
+          <input id="np-slug" class="input" type="text" placeholder="my-first-post" required pattern="[a-zA-Z0-9_-]+" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="np-category">分类</label>
+            <input id="np-category" class="input" type="text" placeholder="随笔" />
+          </div>
+          <div class="field">
+            <label for="np-date">发布日期</label>
+            <input id="np-date" class="input" type="date" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="np-tags">标签（逗号分隔）</label>
+          <input id="np-tags" class="input" type="text" placeholder="生活, 折腾, iOS" />
+        </div>
+        <div class="field">
+          <label for="np-desc">简介（可选）</label>
+          <input id="np-desc" class="input" type="text" placeholder="一句话概括这篇文章" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+          <button id="np-cancel-btn" class="btn btn-ghost btn-sm" type="button">取消</button>
+          <button class="btn btn-primary btn-sm" type="submit">创建并打开编辑</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script src="./admin.js"></script>
+</body>
+</html>
