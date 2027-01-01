@@ -56,7 +56,8 @@ export const friendsData: FriendItem[] = [
 		"tags": [
 			"CSS",
 			"Framework"
-		]
+		],
+		"hidden": true
 	},
 	{
 		"id": 5,
